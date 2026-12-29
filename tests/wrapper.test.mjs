@@ -118,6 +118,8 @@ test('Android Gradle configuration targets SDK 37 with Java 21 and app version 1
   assert.match(appGradle, /applicationId "com\.studyflow\.app"/);
   assert.match(appGradle, /compileSdk = rootProject\.ext\.compileSdkVersion/);
   assert.match(appGradle, /buildToolsVersion = rootProject\.ext\.buildToolsVersion/);
+  assert.match(appGradle, /minSdkVersion rootProject\.ext\.minSdkVersion/);
+  assert.match(appGradle, /targetSdkVersion rootProject\.ext\.targetSdkVersion/);
   assert.match(appGradle, /versionCode 1/);
   assert.match(appGradle, /versionName "1\.0\.0"/);
   assert.match(appGradle, /project\(':capacitor-android'\)/);
