@@ -3,7 +3,7 @@
   "appName": "StudyFlow",
   "webDir": "www",
   "backgroundColor": "#060913",
-  "loggingBehavior": "debug",
+  "loggingBehavior": "none",
   "plugins": {
     "SystemBars": {
       "style": "DARK",

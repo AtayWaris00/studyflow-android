@@ -1,9 +1,9 @@
 {
   "name": "studyflow-android",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Android wrapper for the StudyFlow Class 12 study tracker, built with Capacitor.",
+  "description": "Android wrapper for the StudyFlow universal study and focus tracker, built with Capacitor.",
   "scripts": {
     "sync:web": "node scripts/sync-web.mjs",
     "check:web": "node scripts/sync-web.mjs --check",

@@ -1,13 +1,14 @@
 /**
  * Capacitor/Android wrapper checks:
- *  - www/ exactly mirrors the audited StudyFlow web app (lock file + source)
- *  - capacitor.config.json, AndroidManifest.xml, strings and Gradle config
- *    carry the right app id/name/SDK levels
+ *  - www/ exactly mirrors the universal StudyFlow web app (lock file + source)
+ *  - capacitor.config.json, AndroidManifest.xml, strings, launch theme and
+ *    Gradle config carry the right app id/name/SDK levels/version and startup
+ *    optimizations (dark window background, vector splash, EdgeToEdge first)
  *  - launcher icons, adaptive icon layers and splash screens are present
  *  - the GitHub Actions workflow exists, parses as YAML and keeps the key steps
  *  - the packaged www/index.html boots in a Capacitor-like WebView context
- *    (https://localhost origin, injected window.Capacitor) and localStorage
- *    survives a relaunch
+ *    (https://localhost origin, injected window.Capacitor), starts empty,
+ *    saves to studyflow.v2, restores an active timer and migrates v1 data
  */
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -18,7 +19,12 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { JSDOM } from 'jsdom';
 import { parse as parseYaml } from 'yaml';
 
-import { STORAGE_KEY, toDateKey } from '../www/js/logic.js';
+import {
+  LEGACY_BACKUP_KEY,
+  LEGACY_STORAGE_KEY,
+  STORAGE_KEY,
+  toDateKey,
+} from '../www/js/logic.js';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const WEB = join(ROOT, 'www');
@@ -32,9 +38,10 @@ const sha256 = (buffer) => createHash('sha256').update(buffer).digest('hex');
 /* Web assets                                                          */
 /* ------------------------------------------------------------------ */
 
-test('www/ is byte-identical to web-assets.lock.json and the original project when present', () => {
+test('www/ is byte-identical to web-assets.lock.json and the sibling studyflow source', () => {
   const lock = JSON.parse(read('web-assets.lock.json'));
   const expectedFiles = ['css/styles.css', 'index.html', 'js/app.js', 'js/logic.js'];
+  assert.equal(lock.source, 'studyflow');
   assert.deepEqual(Object.keys(lock.files).sort(), expectedFiles);
 
   for (const relativePath of expectedFiles) {
@@ -43,12 +50,12 @@ test('www/ is byte-identical to web-assets.lock.json and the original project wh
     assert.equal(wwwBuffer.length, meta.bytes, `www/${relativePath} size`);
     assert.equal(sha256(wwwBuffer), meta.sha256, `www/${relativePath} sha256`);
 
-    const sourcePath = join(ROOT, '..', 'study-tracker', relativePath);
+    const sourcePath = join(ROOT, '..', 'studyflow', relativePath);
     if (existsSync(sourcePath)) {
       assert.equal(
         sha256(readFileSync(sourcePath)),
         meta.sha256,
-        `original study-tracker/${relativePath} should still match the packaged copy`,
+        `source studyflow/${relativePath} should match the packaged copy`,
       );
     }
   }
@@ -65,6 +72,9 @@ test('the packaged web app needs no network requests', () => {
   assert.doesNotMatch(css, /url\(\s*["']?https?:\/\//i);
   assert.doesNotMatch(css, /@import\s+["']?https?:\/\//i);
   assert.doesNotMatch(app, /\bfetch\s*\(|XMLHttpRequest|WebSocket/);
+  // Performance guardrails survive packaging too.
+  assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /backdrop-filter\s*:/);
+  assert.doesNotMatch(css.replace(/\/\*[\s\S]*?\*\//g, ''), /scroll-behavior\s*:\s*smooth/);
 });
 
 /* ------------------------------------------------------------------ */
@@ -76,6 +86,8 @@ test('Capacitor config and Android project identify the app as StudyFlow', () =>
   assert.equal(config.appId, APP_ID);
   assert.equal(config.appName, 'StudyFlow');
   assert.equal(config.webDir, 'www');
+  assert.equal(config.backgroundColor, '#060913');
+  assert.equal(config.loggingBehavior, 'none');
   assert.equal(config.plugins.SystemBars.style, 'DARK');
   assert.equal(config.plugins.SystemBars.insetsHandling, 'native');
   assert.equal(config.plugins.SystemBars.initialViewportFitValueHint, 'cover');
@@ -99,14 +111,27 @@ test('Capacitor config and Android project identify the app as StudyFlow', () =>
   );
   assert.match(activity, /^package com\.studyflow\.app;/m);
   assert.match(activity, /class MainActivity extends BridgeActivity/);
-  assert.match(activity, /EdgeToEdge\.enable\(this\)/);
+  assert.match(activity, /EdgeToEdge\.enable\(this\);\s*super\.onCreate\(savedInstanceState\);/);
 
   // The app's meta viewport already opts into edge-to-edge, which is what the
   // SystemBars "native" insets handling expects.
-  assert.match(readFileSync(join(WEB, 'index.html'), 'utf8'), /viewport-fit=cover/);
+  const html = readFileSync(join(WEB, 'index.html'), 'utf8');
+  assert.match(html, /viewport-fit=cover/);
+  assert.match(html, /<style>html,body\{margin:0;min-height:100%;background:#060913/);
 });
 
-test('Android Gradle configuration targets SDK 37 with Java 21 and app version 1.0.0', () => {
+test('launch theme avoids full-screen bitmap decode and paints navy before web content', () => {
+  const styles = readFileSync(join(RES, 'values', 'styles.xml'), 'utf8');
+  assert.match(styles, /<style name="AppTheme\.NoActionBarLaunch" parent="Theme\.SplashScreen">/);
+  assert.match(styles, /<item name="windowSplashScreenBackground">@color\/splash_background<\/item>/);
+  assert.match(styles, /<item name="windowSplashScreenAnimatedIcon">@drawable\/ic_launcher_foreground<\/item>/);
+  assert.match(styles, /<item name="postSplashScreenTheme">@style\/AppTheme\.NoActionBar<\/item>/);
+  assert.doesNotMatch(styles, /@drawable\/splash/);
+  assert.match(styles, /<style name="AppTheme\.NoActionBar"[\s\S]*?<item name="android:windowBackground">@color\/app_background<\/item>/);
+  assert.match(styles, /<item name="android:colorBackground">@color\/app_background<\/item>/);
+});
+
+test('Android Gradle configuration targets SDK 37 with Java 21 and app version 2.0.0', () => {
   const variables = readFileSync(join(ANDROID, 'variables.gradle'), 'utf8');
   assert.match(variables, /minSdkVersion = 26/);
   assert.match(variables, /compileSdkVersion = 37/);
@@ -120,8 +145,8 @@ test('Android Gradle configuration targets SDK 37 with Java 21 and app version 1
   assert.match(appGradle, /buildToolsVersion = rootProject\.ext\.buildToolsVersion/);
   assert.match(appGradle, /minSdkVersion rootProject\.ext\.minSdkVersion/);
   assert.match(appGradle, /targetSdkVersion rootProject\.ext\.targetSdkVersion/);
-  assert.match(appGradle, /versionCode 1/);
-  assert.match(appGradle, /versionName "1\.0\.0"/);
+  assert.match(appGradle, /versionCode 2/);
+  assert.match(appGradle, /versionName "2\.0\.0"/);
   assert.match(appGradle, /project\(':capacitor-android'\)/);
 
   // Every build shares the committed debug key so APKs update in place and
@@ -141,6 +166,9 @@ test('Android Gradle configuration targets SDK 37 with Java 21 and app version 1
 
   const settings = readFileSync(join(ANDROID, 'capacitor.settings.gradle'), 'utf8');
   assert.match(settings, /@capacitor\/android/);
+
+  const pkg = JSON.parse(read('package.json'));
+  assert.equal(pkg.version, '2.0.0');
 });
 
 /* ------------------------------------------------------------------ */
@@ -153,7 +181,7 @@ function pngSize(buffer) {
   return { width: buffer.readUInt32BE(16), height: buffer.readUInt32BE(20) };
 }
 
-test('launcher icons, adaptive icon layers, monochrome layer and splash screens exist', () => {
+test('launcher icons, adaptive icon layers, monochrome layer and splash resources exist', () => {
   const legacy = [
     ['mdpi', 48],
     ['hdpi', 72],
@@ -209,6 +237,8 @@ test('launcher icons, adaptive icon layers, monochrome layer and splash screens 
   const colors = readFileSync(join(RES, 'values', 'colors.xml'), 'utf8');
   assert.match(colors, /name="colorPrimary">#8B5CF6/);
   assert.match(colors, /name="colorPrimaryDark">#060913/);
+  assert.match(colors, /name="app_background">#060913/);
+  assert.match(colors, /name="splash_background">#060913/);
 
   assert.ok(existsSync(join(ROOT, 'resources', 'icon.svg')));
   assert.ok(existsSync(join(ROOT, 'resources', 'icon-round.svg')));
@@ -279,12 +309,55 @@ const HTML = readFileSync(join(WEB, 'index.html'), 'utf8');
 const APP_MODULE_URL = pathToFileURL(join(WEB, 'js', 'app.js')).href;
 let importCounter = 0;
 const activeDoms = [];
+const savedGlobals = new Map();
+
+function setWindowGlobals(window) {
+  const entries = {
+    window,
+    document: window.document,
+    localStorage: window.localStorage,
+    location: window.location,
+    history: window.history,
+    HTMLElement: window.HTMLElement,
+    HTMLDialogElement: window.HTMLDialogElement,
+    Element: window.Element,
+    Node: window.Node,
+    Event: window.Event,
+    MouseEvent: window.MouseEvent,
+    KeyboardEvent: window.KeyboardEvent,
+  };
+  for (const [key, value] of Object.entries(entries)) {
+    if (!savedGlobals.has(key)) {
+      savedGlobals.set(key, Object.getOwnPropertyDescriptor(globalThis, key));
+    }
+    Object.defineProperty(globalThis, key, { value, configurable: true, writable: true });
+  }
+}
+
+function closeApp(dom) {
+  const index = activeDoms.indexOf(dom);
+  if (index >= 0) activeDoms.splice(index, 1);
+  if (!dom.window.closed) {
+    dom.window.dispatchEvent(new dom.window.Event('pagehide'));
+    dom.window.close();
+  }
+}
 
 test.afterEach(() => {
-  for (const dom of activeDoms.splice(0)) dom.window.close();
+  for (const dom of activeDoms.splice(0)) {
+    if (!dom.window.closed) {
+      dom.window.dispatchEvent(new dom.window.Event('pagehide'));
+      dom.window.close();
+    }
+  }
+  for (const [key, descriptor] of savedGlobals) {
+    if (descriptor) Object.defineProperty(globalThis, key, descriptor);
+    else delete globalThis[key];
+  }
+  savedGlobals.clear();
 });
 
-async function bootCapacitorWebView({ storedState, rawStorage } = {}) {
+async function bootCapacitorWebView({ storedState, rawStorage, legacyRaw } = {}) {
   // Capacitor serves the bundled web assets from https://localhost on Android.
   const dom = new JSDOM(HTML, {
     url: 'https://localhost/',
@@ -299,44 +372,35 @@ async function bootCapacitorWebView({ storedState, rawStorage } = {}) {
     isPluginAvailable: () => false,
     PluginHeaders: [],
   };
-  window.matchMedia = (query) => ({
-    matches: query.includes('prefers-reduced-motion'),
-    media: query,
-    onchange: null,
-    addListener() {},
-    removeListener() {},
-    addEventListener() {},
-    removeEventListener() {},
-    dispatchEvent() {
-      return false;
-    },
-  });
+  window.scrollTo = () => {};
+  window.HTMLElement.prototype.scrollIntoView = function scrollIntoView() {};
   for (const dialog of window.document.querySelectorAll('dialog')) {
-    dialog.showModal = function showModal() {
-      if (!this.hasAttribute('open')) this.setAttribute('open', '');
-    };
-    dialog.close = function close() {
-      if (!this.hasAttribute('open')) return;
-      this.removeAttribute('open');
-      this.dispatchEvent(new window.Event('close'));
-    };
+    if (typeof dialog.showModal !== 'function') {
+      dialog.showModal = function showModal() {
+        if (!this.hasAttribute('open')) this.setAttribute('open', '');
+      };
+    }
+    if (typeof dialog.close !== 'function') {
+      dialog.close = function close() {
+        if (!this.hasAttribute('open')) return;
+        this.removeAttribute('open');
+        this.dispatchEvent(new window.Event('close'));
+      };
+    }
   }
 
-  globalThis.window = window;
-  globalThis.document = window.document;
-  globalThis.Event = window.Event;
-  globalThis.localStorage = window.localStorage;
+  setWindowGlobals(window);
 
   if (rawStorage !== undefined) {
     window.localStorage.setItem(STORAGE_KEY, rawStorage);
   } else if (storedState !== undefined) {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(storedState));
   }
+  if (legacyRaw !== undefined) {
+    window.localStorage.setItem(LEGACY_STORAGE_KEY, legacyRaw);
+  }
 
   await import(`${APP_MODULE_URL}?capacitor-webview-test=${++importCounter}`);
-  if (window.document.readyState === 'loading') {
-    window.document.dispatchEvent(new window.Event('DOMContentLoaded'));
-  }
   await new Promise((resolvePromise) => setImmediate(resolvePromise));
 
   activeDoms.push(dom);
@@ -352,8 +416,7 @@ function submitForm(dom, form) {
   form.dispatchEvent(new dom.window.Event('submit', { bubbles: true, cancelable: true }));
 }
 
-test('packaged www app boots like the Android WebView, saves to localStorage and survives relaunch', async (t) => {
-  t.mock.timers.enable({ apis: ['setTimeout'] });
+test('packaged www app boots in the Android WebView, starts empty, saves v2 data, restores a focus timer and migrates v1', async () => {
   const today = toDateKey(new Date());
 
   const first = await bootCapacitorWebView();
@@ -362,54 +425,128 @@ test('packaged www app boots like the Android WebView, saves to localStorage and
   assert.equal(first.window.Capacitor.getPlatform(), 'android');
   assert.equal(first.window.Capacitor.isNativePlatform(), true);
 
-  // First launch inside the app: sample plan is seeded and persisted.
-  assert.equal(d.querySelectorAll('.task-item').length, 5);
-  assert.equal(d.getElementById('progressRing').getAttribute('aria-valuenow'), '40');
-  const seeded = JSON.parse(first.window.localStorage.getItem(STORAGE_KEY));
-  assert.equal(seeded.tasks[today].length, 5);
+  // First launch inside the app: empty state, no sample data, no network.
+  assert.equal(d.getElementById('screenToday').hidden, false);
+  assert.equal(d.getElementById('todayNoSubjects').hidden, false);
+  assert.equal(d.querySelectorAll('.task-item').length, 0);
+  assert.match(d.getElementById('taskList').textContent, /No to-dos/i);
+  assert.equal(first.window.localStorage.getItem(STORAGE_KEY), null);
   assert.match(d.getElementById('storageNote').textContent, /on this device/);
 
-  // Add a task through the real UI.
-  d.getElementById('addTaskBtn').click();
-  assert.equal(d.getElementById('taskDialog').hasAttribute('open'), true);
-  typeInto(first, d.getElementById('taskTitle'), 'Android revision');
-  typeInto(first, d.getElementById('taskSubject'), 'Computer Science');
-  submitForm(first, d.getElementById('taskForm'));
-  assert.equal(d.getElementById('taskDialog').hasAttribute('open'), false);
-  assert.equal(d.querySelectorAll('.task-item').length, 6);
-  assert.equal(d.getElementById('taskCount').textContent, '6 tasks');
-
+  // Create the first subject through the real UI.
+  typeInto(first, d.getElementById('todaySubjectInput'), 'Astronomy');
+  submitForm(first, d.getElementById('todaySubjectForm'));
+  assert.equal(d.getElementById('todayNoSubjects').hidden, true);
   let saved = JSON.parse(first.window.localStorage.getItem(STORAGE_KEY));
-  const added = saved.tasks[today].find((task) => task.title === 'Android revision');
-  assert.ok(added, 'new task should be written to the studyflow.v1 localStorage key');
-  assert.equal(added.subject, 'Computer Science');
-  assert.equal(added.completed, false);
+  assert.equal(saved.version, 2);
+  assert.equal(saved.subjects.length, 1);
+  assert.equal(saved.subjects[0].name, 'Astronomy');
+  assert.match(saved.subjects[0].id, /^sub-/);
 
-  // Complete it: 2 of 5 were done, now 3 of 6 = 50%.
-  const item = Array.from(d.querySelectorAll('.task-item')).find(
-    (node) => node.querySelector('.task-item__title').textContent === 'Android revision',
-  );
-  item.querySelector('[data-action="toggle"]').click();
-  assert.equal(d.getElementById('progressRing').getAttribute('aria-valuenow'), '50');
-  assert.equal(d.getElementById('statTasks').textContent, '3/6');
+  // Add a to-do through quick add, linked to that subject.
+  const quickSubject = d.getElementById('quickAddSubject');
+  quickSubject.value = saved.subjects[0].id;
+  typeInto(first, d.getElementById('quickAddTitle'), 'Identify constellations');
+  submitForm(first, d.getElementById('quickAddForm'));
+  assert.equal(d.querySelectorAll('.task-item').length, 1);
+  assert.equal(d.querySelector('.task-item__title').textContent, 'Identify constellations');
+  assert.equal(d.querySelector('.task-subject__name').textContent, 'Astronomy');
   saved = JSON.parse(first.window.localStorage.getItem(STORAGE_KEY));
-  assert.equal(saved.tasks[today].find((task) => task.title === 'Android revision').completed, true);
+  assert.equal(saved.tasksByDate[today].length, 1);
+  assert.equal(saved.tasksByDate[today][0].subjectId, saved.subjects[0].id);
 
-  // "Relaunch": a new WebView window starting from the persisted payload.
-  const second = await bootCapacitorWebView({ storedState: saved });
+  // Complete it: saved to v2 and reflected in the UI.
+  d.querySelector('#taskList .task-item [data-action="toggle"]').click();
+  assert.equal(d.querySelector('.task-item').classList.contains('is-done'), true);
+  assert.equal(d.getElementById('statTasksDone').textContent, '1/1');
+  assert.equal(d.getElementById('toastMessage').textContent, 'To-do completed');
+  saved = JSON.parse(first.window.localStorage.getItem(STORAGE_KEY));
+  assert.equal(saved.tasksByDate[today][0].completed, true);
+
+  // Start a focus session: lives in studyflow.v2 and shows the timer pill.
+  d.getElementById('todayStartFocusBtn').click();
+  await new Promise((resolvePromise) => setTimeout(resolvePromise, 20));
+  assert.equal(d.getElementById('screenFocus').hidden, false);
+  assert.equal(d.getElementById('focusSubjectSelect').value, saved.subjects[0].id);
+  d.getElementById('focusStartBtn').click();
+  assert.equal(d.getElementById('focusActive').hidden, false);
+  assert.equal(d.getElementById('timerPill').hidden, false);
+  d.getElementById('focusPauseBtn').click();
+  saved = JSON.parse(first.window.localStorage.getItem(STORAGE_KEY));
+  assert.equal(saved.timer.status, 'paused');
+  assert.equal(saved.timer.subjectId, saved.subjects[0].id);
+  assert.equal(d.getElementById('timerPill').classList.contains('is-paused'), true);
+  const storedBeforeRelaunch = first.window.localStorage.getItem(STORAGE_KEY);
+  closeApp(first);
+
+  // "Relaunch": a new WebView window starting from the persisted v2 payload.
+  const second = await bootCapacitorWebView({ rawStorage: storedBeforeRelaunch });
   const d2 = second.window.document;
-  assert.equal(d2.querySelectorAll('.task-item').length, 6);
-  assert.equal(d2.getElementById('progressRing').getAttribute('aria-valuenow'), '50');
-  assert.equal(d2.getElementById('statTasks').textContent, '3/6');
-  const relaunchedItem = Array.from(d2.querySelectorAll('.task-item')).find(
-    (node) => node.querySelector('.task-item__title').textContent === 'Android revision',
-  );
-  assert.ok(relaunchedItem.classList.contains('is-done'));
-  assert.match(d2.getElementById('storageNote').textContent, /on this device/);
-  assert.doesNotMatch(d2.getElementById('storageNote').textContent, /Storage unavailable/);
+  assert.equal(second.window.location.origin, 'https://localhost');
+  assert.equal(d2.querySelectorAll('.task-item').length, 1);
+  assert.equal(d2.querySelector('.task-item').classList.contains('is-done'), true);
+  assert.equal(d2.getElementById('statTasksDone').textContent, '1/1');
+  assert.equal(d2.getElementById('todayNoSubjects').hidden, true);
+  assert.equal(d2.getElementById('timerPill').hidden, false);
+  assert.equal(d2.getElementById('timerPillSubject').textContent, 'Astronomy');
+  assert.equal(d2.getElementById('timerPill').classList.contains('is-paused'), true);
+  assert.equal(second.window.localStorage.getItem(LEGACY_STORAGE_KEY), null);
+  closeApp(second);
 
-  // A saved empty day must not be re-seeded into the sample plan.
-  const empty = await bootCapacitorWebView({ storedState: { version: 1, tasks: { [today]: [] } } });
-  assert.equal(empty.window.document.querySelectorAll('.task-item').length, 0);
-  assert.match(empty.window.document.querySelector('.empty-state__title').textContent, /fresh page/i);
+  // Legacy v1 from the old tracker migrates safely inside the WebView.
+  const legacyRaw = JSON.stringify({
+    version: 1,
+    tasks: {
+      [today]: [
+        {
+          id: 'old-1',
+          title: 'Legacy astronomy task',
+          subject: 'Astronomy',
+          minutes: 30,
+          completed: false,
+          createdAt: new Date().toISOString(),
+        },
+        {
+          id: 'old-2',
+          title: 'Finished legacy task',
+          subject: 'Astronomy',
+          minutes: 20,
+          completed: true,
+          completedAt: new Date().toISOString(),
+          createdAt: new Date().toISOString(),
+        },
+      ],
+    },
+  });
+  const legacy = await bootCapacitorWebView({ legacyRaw });
+  const d3 = legacy.window.document;
+  assert.equal(d3.getElementById('todayNoSubjects').hidden, true);
+  assert.equal(d3.querySelectorAll('.task-item').length, 2);
+  assert.equal(d3.querySelectorAll('.task-item.is-done').length, 1);
+  assert.match(d3.getElementById('statTasksDone').textContent, /1\/2/);
+  assert.match(d3.getElementById('toastMessage').textContent, /migrated safely/);
+  const migrated = JSON.parse(legacy.window.localStorage.getItem(STORAGE_KEY));
+  assert.equal(migrated.version, 2);
+  assert.equal(migrated.subjects[0].name, 'Astronomy');
+  assert.equal(migrated.tasksByDate[today].length, 2);
+  assert.equal(legacy.window.localStorage.getItem(LEGACY_STORAGE_KEY), legacyRaw);
+  assert.equal(legacy.window.localStorage.getItem(LEGACY_BACKUP_KEY), legacyRaw);
+  closeApp(legacy);
+
+  // An explicit empty v2 state must not be re-seeded with demo data.
+  const empty = await bootCapacitorWebView({
+    storedState: {
+      version: 2,
+      subjects: [],
+      tasksByDate: {},
+      sessions: [],
+      settings: { dailyGoalMin: 60, defaultFocusMin: 25, lastSubjectId: null },
+      timer: null,
+    },
+  });
+  const d4 = empty.window.document;
+  assert.equal(d4.querySelectorAll('.task-item').length, 0);
+  assert.equal(d4.getElementById('todayNoSubjects').hidden, false);
+  assert.match(d4.getElementById('storageNote').textContent, /on this device/);
+  closeApp(empty);
 });

@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Copies the existing StudyFlow web app (HTML, CSS and JavaScript) from the
- * original ../study-tracker project into this Capacitor project's www/ folder.
- * The original project is only ever read, never written to.
+ * Copies the StudyFlow web app (HTML, CSS and JavaScript) from the sibling
+ * ../studyflow source project into this Capacitor project's www/ folder.
+ * The source project is only ever read, never written to.
  *
  * Usage:
  *   node scripts/sync-web.mjs                 copy source -> www, write lock file
@@ -16,7 +16,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
-const DEFAULT_SOURCE = resolve(ROOT, '..', 'study-tracker');
+const DEFAULT_SOURCE = resolve(ROOT, '..', 'studyflow');
 const WEB_DIR = join(ROOT, 'www');
 const LOCK_FILE = join(ROOT, 'web-assets.lock.json');
 
@@ -70,10 +70,14 @@ function validateWebRoot(baseDir, label) {
   if (!/from\s+['"]\.\/logic\.js['"]/.test(app)) {
     throw new Error(`${label}: js/app.js does not import ./logic.js`);
   }
-  if (!/export\s+function\s+parseStoredState/.test(logic) || !/export\s+function\s+dayStats/.test(logic)) {
+  if (
+    !/export\s+function\s+parseStoredState/.test(logic) ||
+    !/export\s+function\s+loadState/.test(logic) ||
+    !/export\s+function\s+addTask/.test(logic)
+  ) {
     throw new Error(`${label}: js/logic.js is missing expected exports`);
   }
-  if (!/\.glass\s*\{/.test(css)) {
+  if (!/\.glass[\s,{]/.test(css)) {
     throw new Error(`${label}: css/styles.css does not look like the StudyFlow stylesheet`);
   }
   // The app is fully local: no remote scripts, styles, fonts or API calls.
@@ -90,7 +94,7 @@ function buildLock(sourceBuffers) {
   return {
     description:
       'SHA-256 manifest of the StudyFlow web files copied into www/. Written by scripts/sync-web.mjs.',
-    source: 'study-tracker',
+    source: 'studyflow',
     files,
   };
 }
@@ -128,7 +132,7 @@ function compareSourceToWww(sourceBuffers) {
     }
     if (sha256(readFileSync(wwwPath)) !== sha256(sourceBuffers[relativePath])) {
       ok = false;
-      console.error(`Out of date: www/${relativePath} differs from the original study-tracker copy`);
+      console.error(`Out of date: www/${relativePath} differs from the studyflow source copy`);
     }
   }
   return ok;
@@ -162,8 +166,8 @@ function run() {
   if (wantSync) {
     if (!sourceAvailable) {
       throw new Error(
-        `Original StudyFlow project not found at ${sourceDir}. ` +
-          'Pass --source <path> to point at your study-tracker folder.',
+        `StudyFlow web source not found at ${sourceDir}. ` +
+          'Pass --source <path> to point at your studyflow folder.',
       );
     }
     syncFromSource();
@@ -186,18 +190,18 @@ function run() {
     validateWebRoot(sourceDir, 'source');
     ok = compareSourceToWww(buffers) && ok;
   } else {
-    console.log(`Original project not present at ${sourceDir}; validating the committed www/ snapshot.`);
+    console.log(`Web source not present at ${sourceDir}; validating the committed www/ snapshot.`);
   }
   validateWebRoot(WEB_DIR, 'www');
   ok = verifyAgainstLock() && ok;
 
   if (!ok) {
-    console.error('Web assets are out of sync. Run `pnpm run sync:web` from the project that has study-tracker next to it.');
+    console.error('Web assets are out of sync. Run `pnpm run sync:web` from the project that has studyflow next to it.');
     process.exit(1);
   }
   console.log(
     `www/ is up to date (${WEB_FILES.length} files, checked against ` +
-      `${sourceAvailable ? 'the original project and ' : ''}web-assets.lock.json).`,
+      `${sourceAvailable ? 'the web source and ' : ''}web-assets.lock.json).`,
   );
 }
 

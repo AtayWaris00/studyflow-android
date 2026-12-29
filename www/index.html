@@ -3,18 +3,19 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#070b16">
+  <meta name="theme-color" content="#060913">
   <meta name="color-scheme" content="dark">
-  <meta name="description" content="StudyFlow — a premium daily study tracker for Class 12 students. Plan tasks, track completion and see weekly momentum.">
-  <title>StudyFlow · Class 12 Study Tracker</title>
+  <meta name="description" content="StudyFlow — a universal study and focus tracker for school, college, exams, coding, reading and any skill you want to learn.">
+  <title>StudyFlow — Study &amp; Focus Tracker</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M16 20h12a6 6 0 0 1 6 6v20H22a6 6 0 0 1-6-6V20zm20 2h12v18a6 6 0 0 1-6 6H30V28a6 6 0 0 1 6-6z' fill='white' fill-opacity='.92'/%3E%3C/svg%3E">
+  <!-- Critical paint: dark background before the stylesheet/module arrive. -->
+  <style>html,body{margin:0;min-height:100%;background:#060913;color:#f6f7ff}#mainContent{min-height:60vh}</style>
   <link rel="stylesheet" href="css/styles.css">
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#tasksSection">Skip to study plan</a>
+  <a class="skip-link" href="#mainContent">Skip to content</a>
 
-  <!-- Inline icon sprite (no external icon library needed) -->
   <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
     <defs>
       <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
@@ -29,275 +30,683 @@
       <symbol id="icon-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
       <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></symbol>
       <symbol id="icon-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
-      <symbol id="icon-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol>
       <symbol id="icon-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+      <symbol id="icon-play" viewBox="0 0 24 24"><path d="m8 5 11 7-11 7Z"/></symbol>
+      <symbol id="icon-pause" viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></symbol>
+      <symbol id="icon-finish" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></symbol>
+      <symbol id="icon-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></symbol>
+      <symbol id="icon-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></symbol>
+      <symbol id="icon-today" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/><path d="M9 22V12h6v10"/></symbol>
+      <symbol id="icon-layers" viewBox="0 0 24 24"><path d="m12 2 9 5-9 5-9-5 9-5Z"/><path d="m3 12 9 5 9-5"/><path d="m3 17 9 5 9-5"/></symbol>
+      <symbol id="icon-timer" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 2h6"/></symbol>
+      <symbol id="icon-stats" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M8 17V9M13 17V5M18 17v-7"/></symbol>
+      <symbol id="icon-arrow-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+      <symbol id="icon-arrow-down" viewBox="0 0 24 24"><path d="M12 5v14M19 12l-7 7-7-7"/></symbol>
+      <symbol id="icon-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+      <symbol id="icon-reset" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></symbol>
     </defs>
   </svg>
 
-  <div class="backdrop" aria-hidden="true">
-    <span class="orb orb--violet"></span>
-    <span class="orb orb--cyan"></span>
-    <span class="orb orb--rose"></span>
-    <span class="orb orb--emerald"></span>
-    <span class="backdrop__grid"></span>
-  </div>
+  <div class="backdrop" aria-hidden="true"></div>
 
-  <div class="app">
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand__mark" aria-hidden="true">
-          <svg class="icon"><use href="#icon-book"></use></svg>
-        </span>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="StudyFlow navigation">
+      <a class="brand brand--sidebar" href="#/today" data-nav="today" aria-label="StudyFlow Today">
+        <span class="brand__mark" aria-hidden="true"><svg class="icon"><use href="#icon-book"></use></svg></span>
         <span class="brand__text">
           <span class="brand__name">StudyFlow</span>
-          <span class="brand__tag">Class 12 · Daily discipline</span>
+          <span class="brand__tag">Learn anything. Stay in flow.</span>
         </span>
+      </a>
+      <nav class="sidebar__nav" aria-label="Primary">
+        <a class="side-link" href="#/today" data-nav="today"><svg class="icon" aria-hidden="true"><use href="#icon-today"></use></svg><span>Today</span></a>
+        <a class="side-link" href="#/subjects" data-nav="subjects"><svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg><span>Subjects</span></a>
+        <a class="side-link" href="#/focus" data-nav="focus"><svg class="icon" aria-hidden="true"><use href="#icon-timer"></use></svg><span>Focus</span></a>
+        <a class="side-link" href="#/stats" data-nav="stats"><svg class="icon" aria-hidden="true"><use href="#icon-stats"></use></svg><span>Stats</span></a>
+      </nav>
+      <div class="sidebar__bottom">
+        <a class="side-link" href="#/settings" data-nav="settings"><svg class="icon" aria-hidden="true"><use href="#icon-settings"></use></svg><span>Settings</span></a>
+        <p class="sidebar__credit">Made by Atay Waris</p>
       </div>
-      <div class="today-chip" id="todayChip">
-        <svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>
-        <span id="todayChipText">Today</span>
-      </div>
-    </header>
+    </aside>
 
-    <main class="main" id="main">
-      <!-- Daily hero -->
-      <section class="hero glass reveal" style="--reveal-delay: 40ms" id="heroSection" aria-labelledby="heroTitle">
-        <div class="hero__copy">
-          <p class="eyebrow" id="heroEyebrow">Today</p>
-          <h1 class="hero__title" id="heroTitle">Today's focus</h1>
-          <p class="hero__date" id="heroDate"></p>
-          <p class="hero__status" id="heroStatus"></p>
-          <div class="hero__actions">
-            <button class="btn btn--primary" id="addTaskBtn" type="button">
-              <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
-              Add study task
-            </button>
-            <button class="btn btn--ghost" id="jumpTodayBtn" type="button" hidden>
-              <svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>
-              Back to today
-            </button>
-          </div>
+    <div class="app-main">
+      <header class="topbar">
+        <a class="brand brand--top" href="#/today" data-nav="today" aria-label="StudyFlow Today">
+          <span class="brand__mark" aria-hidden="true"><svg class="icon"><use href="#icon-book"></use></svg></span>
+          <span class="brand__text">
+            <span class="brand__name">StudyFlow</span>
+            <span class="brand__tag">Learn anything. Stay in flow.</span>
+          </span>
+        </a>
+        <div class="topbar__actions">
+          <span class="today-chip" id="topbarDate"><svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg><span id="topbarDateText">Today</span></span>
+          <a class="icon-btn" href="#/settings" data-nav="settings" aria-label="Settings" title="Settings">
+            <svg class="icon" aria-hidden="true"><use href="#icon-settings"></use></svg>
+          </a>
         </div>
+      </header>
 
-        <div class="hero__progress">
-          <div class="progress-ring" id="progressRing" role="progressbar" aria-label="Daily study progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-            <svg class="progress-ring__svg" viewBox="0 0 140 140" aria-hidden="true">
-              <defs>
-                <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                  <stop offset="0%" stop-color="#a78bfa"/>
-                  <stop offset="55%" stop-color="#60a5fa"/>
-                  <stop offset="100%" stop-color="#22d3ee"/>
-                </linearGradient>
-              </defs>
-              <circle class="progress-ring__track" cx="70" cy="70" r="56"/>
-              <circle class="progress-ring__value" id="progressCircle" cx="70" cy="70" r="56"/>
-            </svg>
-            <div class="progress-ring__label" aria-hidden="true">
-              <span class="progress-ring__number"><span id="progressNumber">0</span><span class="progress-ring__unit">%</span></span>
-              <span class="progress-ring__caption" id="progressCaption">complete</span>
+      <main class="main" id="mainContent" tabindex="-1">
+        <!-- ============================== TODAY ============================== -->
+        <section class="screen" id="screenToday" data-screen="today" aria-labelledby="todayTitle">
+          <div class="hero glass">
+            <div class="hero__copy">
+              <p class="eyebrow" id="todayEyebrow">Today</p>
+              <h1 class="hero__title" id="todayTitle">Ready when you are.</h1>
+              <p class="hero__date" id="todayDate"></p>
+              <p class="hero__status" id="todayStatus">Pick a subject and start a focus session. To-dos are optional.</p>
+              <div class="hero__actions">
+                <button class="btn btn--primary" id="todayStartFocusBtn" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-play"></use></svg>
+                  Start Focus
+                </button>
+                <button class="btn btn--ghost" id="todayQuickAddBtn" type="button">
+                  <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+                  Quick Add To-do
+                </button>
+              </div>
             </div>
-          </div>
-          <p class="hero__milestone" id="heroMilestone">Fresh start — pick one task.</p>
-        </div>
-      </section>
-
-      <!-- Daily summary cards -->
-      <section class="stats" aria-label="Daily summary">
-        <article class="stat-card glass reveal" style="--reveal-delay: 100ms">
-          <span class="stat-card__icon stat-card__icon--violet" aria-hidden="true">
-            <svg class="icon"><use href="#icon-check"></use></svg>
-          </span>
-          <div class="stat-card__body">
-            <p class="stat-card__value" id="statTasks">0/0</p>
-            <p class="stat-card__label">Tasks done</p>
-          </div>
-        </article>
-        <article class="stat-card glass reveal" style="--reveal-delay: 160ms">
-          <span class="stat-card__icon stat-card__icon--cyan" aria-hidden="true">
-            <svg class="icon"><use href="#icon-clock"></use></svg>
-          </span>
-          <div class="stat-card__body">
-            <p class="stat-card__value" id="statFocus">0m</p>
-            <p class="stat-card__label">Focus time</p>
-          </div>
-        </article>
-        <article class="stat-card glass reveal" style="--reveal-delay: 220ms">
-          <span class="stat-card__icon stat-card__icon--amber" aria-hidden="true">
-            <svg class="icon"><use href="#icon-flame"></use></svg>
-          </span>
-          <div class="stat-card__body">
-            <p class="stat-card__value" id="statStreak">0 days</p>
-            <p class="stat-card__label">Day streak</p>
-          </div>
-        </article>
-      </section>
-
-      <div class="content-grid">
-        <!-- Study plan -->
-        <section class="tasks glass reveal" style="--reveal-delay: 280ms" id="tasksSection" aria-labelledby="tasksTitle">
-          <div class="section-head">
-            <div>
-              <p class="eyebrow" id="tasksEyebrow">Daily plan</p>
-              <h2 class="section-title" id="tasksTitle">Study tasks</h2>
-            </div>
-            <span class="count-pill" id="taskCount">0 tasks</span>
-          </div>
-
-          <div class="tasks__toolbar">
-            <div class="date-nav" role="group" aria-label="Change day">
-              <button class="icon-btn" id="prevDayBtn" type="button" aria-label="Previous day">
-                <svg class="icon" aria-hidden="true"><use href="#icon-chevron-left"></use></svg>
-              </button>
-              <span class="date-nav__label" id="dateNavLabel" aria-live="polite"></span>
-              <button class="icon-btn" id="nextDayBtn" type="button" aria-label="Next day">
-                <svg class="icon" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
-              </button>
-            </div>
-            <div class="filters" role="group" aria-label="Filter tasks">
-              <button class="filter is-active" type="button" data-filter="all" aria-pressed="true">All <span class="filter__count" data-count="all">0</span></button>
-              <button class="filter" type="button" data-filter="pending" aria-pressed="false">To&nbsp;do <span class="filter__count" data-count="pending">0</span></button>
-              <button class="filter" type="button" data-filter="done" aria-pressed="false">Done <span class="filter__count" data-count="done">0</span></button>
+            <div class="hero__progress">
+              <div class="progress-ring" id="todayRing" role="progressbar" aria-label="Daily focus progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <svg class="progress-ring__svg" viewBox="0 0 140 140" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="todayRingGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#a78bfa"/>
+                      <stop offset="55%" stop-color="#60a5fa"/>
+                      <stop offset="100%" stop-color="#22d3ee"/>
+                    </linearGradient>
+                  </defs>
+                  <circle class="progress-ring__track" cx="70" cy="70" r="56"/>
+                  <circle class="progress-ring__value" id="todayRingCircle" cx="70" cy="70" r="56" pathLength="100"/>
+                </svg>
+                <div class="progress-ring__label" aria-hidden="true">
+                  <span class="progress-ring__number"><span id="todayRingPercent">0</span><span class="progress-ring__unit">%</span></span>
+                  <span class="progress-ring__caption" id="todayRingCaption">of 1h goal</span>
+                </div>
+              </div>
+              <p class="hero__milestone" id="todayMilestone">Start with just a few minutes.</p>
             </div>
           </div>
 
-          <div class="task-list" id="taskList"></div>
+          <div class="first-run glass" id="todayNoSubjects" hidden>
+            <div class="first-run__text">
+              <h2>Create your first subject</h2>
+              <p>Anything counts—a course, an exam topic, a language, a coding skill or a book. You only need a name.</p>
+            </div>
+            <form class="inline-form" id="todaySubjectForm" novalidate>
+              <label class="sr-only" for="todaySubjectInput">First subject name</label>
+              <input class="input" id="todaySubjectInput" type="text" maxlength="40" placeholder="Subject name" autocomplete="off" autocapitalize="words" aria-describedby="todaySubjectError">
+              <button class="btn btn--primary" type="submit"><svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>Create subject</button>
+            </form>
+            <p class="field__error" id="todaySubjectError" aria-live="polite"></p>
+          </div>
+
+          <div class="stats" aria-label="Today at a glance">
+            <article class="stat-card glass">
+              <span class="stat-card__icon stat-card__icon--violet" aria-hidden="true"><svg class="icon"><use href="#icon-clock"></use></svg></span>
+              <div class="stat-card__body">
+                <p class="stat-card__value" id="statFocusToday">0m</p>
+                <p class="stat-card__label">Focus today</p>
+              </div>
+            </article>
+            <article class="stat-card glass">
+              <span class="stat-card__icon stat-card__icon--cyan" aria-hidden="true"><svg class="icon"><use href="#icon-check"></use></svg></span>
+              <div class="stat-card__body">
+                <p class="stat-card__value" id="statTasksDone">0/0</p>
+                <p class="stat-card__label">To-dos done</p>
+              </div>
+            </article>
+            <article class="stat-card glass">
+              <span class="stat-card__icon stat-card__icon--amber" aria-hidden="true"><svg class="icon"><use href="#icon-flame"></use></svg></span>
+              <div class="stat-card__body">
+                <p class="stat-card__value" id="statStreak">0 days</p>
+                <p class="stat-card__label">Current streak</p>
+              </div>
+            </article>
+          </div>
+
+          <div class="today-grid">
+            <section class="card glass" id="todayTasksCard" aria-labelledby="todayTasksTitle">
+              <div class="section-head">
+                <div>
+                  <p class="eyebrow">Optional</p>
+                  <h2 class="section-title" id="todayTasksTitle">To-dos</h2>
+                </div>
+                <div class="section-head__actions">
+                  <span class="count-pill" id="todayTaskCount">0 to-dos</span>
+                  <button class="icon-btn icon-btn--small" id="todayTaskDetailsBtn" type="button" aria-label="Add to-do with details" title="Add to-do with details">
+                    <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+                  </button>
+                </div>
+              </div>
+
+              <form class="quick-add" id="quickAddForm" novalidate>
+                <label class="sr-only" for="quickAddTitle">Quick add a to-do</label>
+                <input class="input" id="quickAddTitle" type="text" maxlength="120" placeholder="Quick add a to-do…" autocomplete="off" autocapitalize="sentences">
+                <label class="sr-only" for="quickAddSubject">Subject (optional)</label>
+                <select class="input select quick-add__subject" id="quickAddSubject">
+                  <option value="">No subject</option>
+                </select>
+                <button class="btn btn--primary quick-add__btn" type="submit" aria-label="Add to-do"><svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg><span>Add</span></button>
+              </form>
+              <p class="field__error quick-add__error" id="quickAddError" aria-live="polite"></p>
+
+              <div class="tasks__toolbar">
+                <div class="date-nav" role="group" aria-label="Change day">
+                  <button class="icon-btn" id="prevDayBtn" type="button" aria-label="Previous day"><svg class="icon" aria-hidden="true"><use href="#icon-chevron-left"></use></svg></button>
+                  <span class="date-nav__label" id="dateNavLabel" aria-live="polite"></span>
+                  <button class="icon-btn" id="nextDayBtn" type="button" aria-label="Next day"><svg class="icon" aria-hidden="true"><use href="#icon-chevron-right"></use></svg></button>
+                  <button class="chip chip--small" id="jumpTodayBtn" type="button" hidden>Today</button>
+                </div>
+                <div class="filters" id="taskFilters" role="group" aria-label="Filter to-dos">
+                  <button class="filter is-active" type="button" data-filter="all" aria-pressed="true">All <span class="filter__count" data-count="all">0</span></button>
+                  <button class="filter" type="button" data-filter="pending" aria-pressed="false">To do <span class="filter__count" data-count="pending">0</span></button>
+                  <button class="filter" type="button" data-filter="done" aria-pressed="false">Done <span class="filter__count" data-count="done">0</span></button>
+                </div>
+              </div>
+
+              <div class="task-list" id="taskList"></div>
+            </section>
+
+            <aside class="card glass week-summary-card" aria-labelledby="todayWeekTitle">
+              <div class="section-head">
+                <div>
+                  <p class="eyebrow">Momentum</p>
+                  <h2 class="section-title" id="todayWeekTitle">This week</h2>
+                  <p class="section-sub" id="todayWeekRange"></p>
+                </div>
+                <span class="week-score" id="todayWeekTotal">0m</span>
+              </div>
+              <div class="mini-chart" id="todayWeekChart" role="img" aria-label="Daily focus minutes this week"></div>
+              <div class="week-meta">
+                <span><strong id="todayWeekActive">0</strong> active days</span>
+                <button class="text-link" type="button" data-nav="stats">View stats <svg class="icon" aria-hidden="true"><use href="#icon-chevron-right"></use></svg></button>
+              </div>
+              <p class="week-hint">Every focused minute counts—to-dos are optional.</p>
+            </aside>
+          </div>
+
+          <footer class="today-footer">
+            <p class="footer-note"><svg class="icon" aria-hidden="true"><use href="#icon-lock"></use></svg><span id="storageNote">Saved privately on this device</span></p>
+            <p class="creator-credit">Made by Atay Waris</p>
+          </footer>
+        </section>
+        <!-- ============================= SUBJECTS ============================ -->
+        <section class="screen" id="screenSubjects" data-screen="subjects" aria-labelledby="subjectsTitle" hidden>
+          <div id="subjectsListView">
+            <div class="page-head">
+              <div>
+                <p class="eyebrow">Your library</p>
+                <h1 class="page-title" id="subjectsTitle">Subjects</h1>
+                <p class="page-sub">Anything you are learning, one place for each. Rename, reorder or remove them anytime.</p>
+              </div>
+            </div>
+
+            <form class="card glass subject-add" id="addSubjectForm" novalidate>
+              <label class="field__label" for="newSubjectName">Add a subject</label>
+              <div class="inline-form">
+                <input class="input" id="newSubjectName" type="text" maxlength="40" placeholder="Subject name" autocomplete="off" autocapitalize="words" aria-describedby="subjectFormError">
+                <button class="btn btn--primary" type="submit"><svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>Add subject</button>
+              </div>
+              <p class="field__error" id="subjectFormError" aria-live="polite"></p>
+            </form>
+
+            <div class="empty-state card glass" id="subjectsEmpty" hidden>
+              <div class="empty-state__art" aria-hidden="true"><svg class="icon empty-state__icon"><use href="#icon-layers"></use></svg></div>
+              <h2 class="empty-state__title">No subjects yet.</h2>
+              <p class="empty-state__text">Start with one name. You can add more whenever your learning grows.</p>
+            </div>
+
+            <div class="subject-list" id="subjectList"></div>
+          </div>
+
+          <div id="subjectDetailView" hidden>
+            <button class="back-link" id="detailBackBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-chevron-left"></use></svg>All subjects</button>
+            <section class="card glass detail-hero" aria-labelledby="detailName">
+              <div class="detail-hero__top">
+                <div class="detail-hero__title-wrap">
+                  <span class="subject-dot subject-dot--large" id="detailDot" aria-hidden="true"></span>
+                  <h1 class="page-title detail-hero__title" id="detailName">Subject</h1>
+                </div>
+                <div class="detail-hero__actions">
+                  <button class="btn btn--primary" id="detailStartFocusBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-play"></use></svg>Start focus</button>
+                  <button class="btn btn--ghost" id="detailAddTaskBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>Add to-do</button>
+                </div>
+              </div>
+              <div class="detail-stats">
+                <div class="detail-stat"><span class="detail-stat__value" id="detailTotalFocus">0m</span><span class="detail-stat__label">Total focus</span></div>
+                <div class="detail-stat"><span class="detail-stat__value" id="detailWeekFocus">0m</span><span class="detail-stat__label">This week</span></div>
+                <div class="detail-stat"><span class="detail-stat__value" id="detailPending">0</span><span class="detail-stat__label">Open to-dos</span></div>
+                <div class="detail-stat"><span class="detail-stat__value" id="detailSessionsCount">0</span><span class="detail-stat__label">Sessions</span></div>
+              </div>
+              <div class="detail-hero__footer">
+                <button class="text-btn" id="detailRenameBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-edit"></use></svg>Rename</button>
+                <button class="text-btn text-btn--danger" id="detailDeleteBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg>Delete</button>
+              </div>
+            </section>
+
+            <div class="detail-grid">
+              <section class="card glass" aria-labelledby="detailTasksTitle">
+                <div class="section-head">
+                  <div><p class="eyebrow">To-dos</p><h2 class="section-title" id="detailTasksTitle">Related to-dos</h2></div>
+                </div>
+                <div class="task-list detail-task-list" id="detailTaskList"></div>
+                <p class="inline-empty" id="detailTasksEmpty" hidden>No to-dos linked to this subject yet. Add one whenever it helps.</p>
+              </section>
+              <section class="card glass" aria-labelledby="detailHistoryTitle">
+                <div class="section-head">
+                  <div><p class="eyebrow">Focus</p><h2 class="section-title" id="detailHistoryTitle">Focus history</h2></div>
+                </div>
+                <div class="session-list" id="detailSessionList"></div>
+                <p class="inline-empty" id="detailSessionsEmpty" hidden>No focus sessions yet. Start one whenever you are ready.</p>
+              </section>
+            </div>
+          </div>
         </section>
 
-        <!-- Weekly overview -->
-        <section class="week glass reveal" style="--reveal-delay: 340ms" id="weekSection" aria-labelledby="weekTitle">
-          <div class="section-head">
+        <!-- ============================== FOCUS ============================== -->
+        <section class="screen" id="screenFocus" data-screen="focus" aria-labelledby="focusTitle" hidden>
+          <div class="page-head">
             <div>
-              <p class="eyebrow">Momentum</p>
-              <h2 class="section-title" id="weekTitle">Weekly overview</h2>
-              <p class="section-sub" id="weekRange"></p>
-            </div>
-            <span class="week-score" id="weekScore">0%</span>
-          </div>
-
-          <div class="week-chart" id="weekChart" role="group" aria-label="Daily completion for this week"></div>
-
-          <div class="week-summary">
-            <div class="week-summary__item">
-              <span class="week-summary__value" id="weekCompleted">0/0</span>
-              <span class="week-summary__label">Tasks done</span>
-            </div>
-            <div class="week-summary__item">
-              <span class="week-summary__value" id="weekMinutes">0m</span>
-              <span class="week-summary__label">Focus time</span>
-            </div>
-            <div class="week-summary__item">
-              <span class="week-summary__value" id="weekBest">—</span>
-              <span class="week-summary__label">Best day</span>
+              <p class="eyebrow">Deep work</p>
+              <h1 class="page-title" id="focusTitle">Focus</h1>
+              <p class="page-sub">One session at a time. Pick any subject, set a duration, and let the timer handle the rest.</p>
             </div>
           </div>
 
-          <p class="week-hint" id="weekHint">Tap a bar to open that day's plan.</p>
+          <section class="card glass focus-setup" id="focusSetup" aria-labelledby="focusSetupTitle">
+            <div class="focus-setup__grid">
+              <div class="focus-form">
+                <h2 class="section-title" id="focusSetupTitle">Set up a session</h2>
+
+                <div class="field">
+                  <div class="field__label-row">
+                    <label class="field__label" for="focusSubjectSelect">Subject</label>
+                    <button class="text-btn" id="focusAddSubjectToggle" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>New subject</button>
+                  </div>
+                  <select class="input select" id="focusSubjectSelect" aria-describedby="focusSetupError"></select>
+                  <p class="field__hint" id="focusSubjectHint">Starting focus needs a subject—create one inline if you have none yet.</p>
+                </div>
+
+                <form class="inline-form inline-form--compact" id="focusNewSubjectForm" novalidate hidden>
+                  <label class="sr-only" for="focusNewSubjectInput">New subject name</label>
+                  <input class="input" id="focusNewSubjectInput" type="text" maxlength="40" placeholder="New subject name" autocomplete="off" autocapitalize="words" aria-describedby="focusNewSubjectError">
+                  <button class="btn btn--ghost" type="submit"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>Create</button>
+                </form>
+                <p class="field__error" id="focusNewSubjectError" aria-live="polite"></p>
+
+                <div class="field">
+                  <label class="field__label" for="focusTaskSelect">Link a to-do <span class="label-unit">optional</span></label>
+                  <select class="input select" id="focusTaskSelect"></select>
+                </div>
+
+                <fieldset class="field fieldset">
+                  <legend class="field__label">Duration</legend>
+                  <div class="quick-minutes" id="focusPresets" role="group" aria-label="Focus duration presets">
+                    <button class="chip" type="button" data-focus-minutes="15" aria-pressed="false">15m</button>
+                    <button class="chip" type="button" data-focus-minutes="25" aria-pressed="false">25m</button>
+                    <button class="chip" type="button" data-focus-minutes="45" aria-pressed="false">45m</button>
+                    <button class="chip" type="button" data-focus-minutes="60" aria-pressed="false">60m</button>
+                    <div class="custom-minutes">
+                      <label class="sr-only" for="focusCustomMinutes">Custom duration in minutes</label>
+                      <input class="input input--small" id="focusCustomMinutes" type="number" inputmode="numeric" min="1" max="480" step="1" placeholder="Custom">
+                      <span class="custom-minutes__suffix">min</span>
+                    </div>
+                  </div>
+                </fieldset>
+
+                <p class="field__error" id="focusSetupError" aria-live="polite"></p>
+                <button class="btn btn--primary btn--wide" id="focusStartBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-play"></use></svg>Start focus</button>
+              </div>
+
+              <div class="focus-preview" aria-hidden="true">
+                <div class="timer-ring timer-ring--preview">
+                  <svg class="timer-ring__svg" viewBox="0 0 220 220">
+                    <defs>
+                      <linearGradient id="focusPreviewGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#a78bfa"/><stop offset="55%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#22d3ee"/>
+                      </linearGradient>
+                    </defs>
+                    <circle class="timer-ring__track" cx="110" cy="110" r="96"/>
+                    <circle class="timer-ring__value" cx="110" cy="110" r="96" pathLength="100" stroke="url(#focusPreviewGradient)"/>
+                  </svg>
+                  <div class="timer-ring__label">
+                    <span class="timer-ring__time" id="focusPreviewTime">25:00</span>
+                    <span class="timer-ring__caption">planned focus</span>
+                  </div>
+                </div>
+                <p class="focus-preview__note">No pressure. Start small and build your flow.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="card glass focus-active" id="focusActive" aria-labelledby="focusActiveTitle" hidden>
+            <p class="eyebrow" id="focusActiveEyebrow">Session in progress</p>
+            <h2 class="sr-only" id="focusActiveTitle">Active focus session</h2>
+            <div class="focus-active__layout">
+              <div class="timer-ring timer-ring--live" id="focusTimerRing" role="timer" aria-live="off">
+                <svg class="timer-ring__svg" viewBox="0 0 220 220" aria-hidden="true">
+                  <defs>
+                    <linearGradient id="focusActiveGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                      <stop offset="0%" stop-color="#a78bfa"/><stop offset="55%" stop-color="#60a5fa"/><stop offset="100%" stop-color="#22d3ee"/>
+                    </linearGradient>
+                  </defs>
+                  <circle class="timer-ring__track" cx="110" cy="110" r="96"/>
+                  <circle class="timer-ring__value" id="focusTimerCircle" cx="110" cy="110" r="96" pathLength="100" stroke="url(#focusActiveGradient)"/>
+                </svg>
+                <div class="timer-ring__label">
+                  <span class="timer-ring__time" id="focusTimerDisplay">25:00</span>
+                  <span class="timer-ring__caption" id="focusTimerStatus">Focusing</span>
+                </div>
+              </div>
+              <div class="focus-active__info">
+                <div class="focus-active__subject"><span class="subject-dot subject-dot--large" id="focusActiveDot" aria-hidden="true"></span><h2 class="focus-active__name" id="focusActiveSubject">Subject</h2></div>
+                <p class="focus-active__task" id="focusActiveTask" hidden></p>
+                <p class="focus-active__meta" id="focusActiveMeta">0m focused of 25m planned</p>
+                <div class="focus-active__actions">
+                  <button class="btn btn--primary" id="focusPauseBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-pause"></use></svg><span id="focusPauseLabel">Pause</span></button>
+                  <button class="btn btn--ghost" id="focusFinishBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-finish"></use></svg>Finish early</button>
+                  <button class="btn btn--ghost btn--quiet-danger" id="focusDiscardBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>Discard</button>
+                </div>
+                <p class="focus-active__note">Your timer runs on timestamps, so you can switch tabs or close the app and come back later.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="card glass focus-complete" id="focusComplete" aria-labelledby="focusCompleteTitle" hidden>
+            <span class="complete-badge" aria-hidden="true"><svg class="icon"><use href="#icon-check"></use></svg></span>
+            <p class="eyebrow">Nice work</p>
+            <h2 class="page-title focus-complete__title" id="focusCompleteTitle">Session saved.</h2>
+            <p class="focus-complete__summary" id="focusCompleteSummary"></p>
+            <div class="complete-task" id="focusCompleteTask" hidden>
+              <div><p class="complete-task__label">Linked to-do</p><p class="complete-task__title" id="focusCompleteTaskTitle"></p></div>
+              <button class="btn btn--ghost btn--small" id="focusCompleteTaskDoneBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>Mark done</button>
+            </div>
+            <div class="focus-complete__actions">
+              <button class="btn btn--primary" id="focusAgainBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-play"></use></svg>Start another</button>
+              <button class="btn btn--ghost" id="focusViewStatsBtn" type="button" data-nav="stats"><svg class="icon" aria-hidden="true"><use href="#icon-stats"></use></svg>View stats</button>
+            </div>
+          </section>
         </section>
-      </div>
+        <!-- ============================== STATS ============================== -->
+        <section class="screen" id="screenStats" data-screen="stats" aria-labelledby="statsTitle" hidden>
+          <div class="page-head">
+            <div>
+              <p class="eyebrow">Progress</p>
+              <h1 class="page-title" id="statsTitle">Stats</h1>
+              <p class="page-sub">Focus time leads. To-dos are here too, but they never define your progress on their own.</p>
+            </div>
+          </div>
 
-      <footer class="footer">
-        <p class="footer__note">
-          <svg class="icon" aria-hidden="true"><use href="#icon-lock"></use></svg>
-          <span id="storageNote">Auto-saved privately on this device</span>
-        </p>
-      </footer>
-    </main>
+          <div class="stats-controls">
+            <div class="segmented" id="statsRangeControl" role="group" aria-label="Statistics range">
+              <button class="segment is-active" type="button" data-stats-range="week" aria-pressed="true">Week</button>
+              <button class="segment" type="button" data-stats-range="month" aria-pressed="false">Month</button>
+            </div>
+            <div class="period-nav" role="group" aria-label="Change period">
+              <button class="icon-btn" id="statsPrevBtn" type="button" aria-label="Previous period"><svg class="icon" aria-hidden="true"><use href="#icon-chevron-left"></use></svg></button>
+              <span class="period-nav__label" id="statsPeriodLabel" aria-live="polite"></span>
+              <button class="icon-btn" id="statsNextBtn" type="button" aria-label="Next period"><svg class="icon" aria-hidden="true"><use href="#icon-chevron-right"></use></svg></button>
+              <button class="chip chip--small" id="statsTodayBtn" type="button">Current</button>
+            </div>
+          </div>
+
+          <div class="stats stats--four" aria-label="Period summary">
+            <article class="stat-card glass">
+              <span class="stat-card__icon stat-card__icon--cyan" aria-hidden="true"><svg class="icon"><use href="#icon-clock"></use></svg></span>
+              <div class="stat-card__body"><p class="stat-card__value" id="statsFocusTotal">0m</p><p class="stat-card__label">Focus time</p></div>
+            </article>
+            <article class="stat-card glass">
+              <span class="stat-card__icon stat-card__icon--violet" aria-hidden="true"><svg class="icon"><use href="#icon-timer"></use></svg></span>
+              <div class="stat-card__body"><p class="stat-card__value" id="statsSessions">0</p><p class="stat-card__label">Sessions</p></div>
+            </article>
+            <article class="stat-card glass">
+              <span class="stat-card__icon stat-card__icon--emerald" aria-hidden="true"><svg class="icon"><use href="#icon-calendar"></use></svg></span>
+              <div class="stat-card__body"><p class="stat-card__value" id="statsActiveDays">0</p><p class="stat-card__label">Active days</p></div>
+            </article>
+            <article class="stat-card glass">
+              <span class="stat-card__icon stat-card__icon--amber" aria-hidden="true"><svg class="icon"><use href="#icon-flame"></use></svg></span>
+              <div class="stat-card__body"><p class="stat-card__value" id="statsStreak">0</p><p class="stat-card__label">Day streak</p></div>
+            </article>
+          </div>
+
+          <section class="card glass chart-card" aria-labelledby="statsChartTitle">
+            <div class="section-head">
+              <div>
+                <p class="eyebrow">Focus first</p>
+                <h2 class="section-title" id="statsChartTitle">Daily focus</h2>
+                <p class="section-sub" id="statsChartSub"></p>
+              </div>
+              <span class="week-score" id="statsBestDay">—</span>
+            </div>
+            <div class="chart" id="statsChart"></div>
+            <p class="chart-hint" id="statsChartHint">Tap any day to open its to-dos.</p>
+          </section>
+
+          <div class="stats-grid">
+            <section class="card glass" aria-labelledby="statsBreakdownTitle">
+              <div class="section-head">
+                <div><p class="eyebrow">Where your time went</p><h2 class="section-title" id="statsBreakdownTitle">Subject breakdown</h2></div>
+              </div>
+              <div class="breakdown-list" id="statsSubjectBreakdown"></div>
+              <p class="inline-empty" id="statsSubjectEmpty" hidden>No focus sessions in this period yet. Start a session and it will show up here.</p>
+            </section>
+
+            <section class="card glass" aria-labelledby="statsTasksTitle">
+              <div class="section-head">
+                <div><p class="eyebrow">Secondary</p><h2 class="section-title" id="statsTasksTitle">To-dos</h2></div>
+                <span class="count-pill" id="statsTasksValue">0/0</span>
+              </div>
+              <div class="progress-track" aria-hidden="true"><span class="progress-track__fill" id="statsTasksBar" style="width:0%"></span></div>
+              <p class="breakdown-note" id="statsTasksNote">To-do completion is optional and separate from your focus time.</p>
+            </section>
+          </div>
+        </section>
+
+        <!-- ============================= SETTINGS ============================ -->
+        <section class="screen" id="screenSettings" data-screen="settings" aria-labelledby="settingsTitle" hidden>
+          <div class="page-head">
+            <div>
+              <p class="eyebrow">Preferences</p>
+              <h1 class="page-title" id="settingsTitle">Settings</h1>
+              <p class="page-sub">Tune your focus defaults and manage the data saved on this device.</p>
+            </div>
+          </div>
+
+          <div class="settings-grid">
+            <section class="card glass" aria-labelledby="settingsFocusTitle">
+              <div class="section-head">
+                <div><p class="eyebrow">Focus</p><h2 class="section-title" id="settingsFocusTitle">Goals &amp; defaults</h2></div>
+              </div>
+              <form class="form" id="settingsForm" novalidate>
+                <div class="field">
+                  <label class="field__label" for="settingsDailyGoal">Daily focus goal <span class="label-unit">minutes</span></label>
+                  <input class="input" id="settingsDailyGoal" type="number" inputmode="numeric" min="5" max="720" step="5" aria-describedby="settingsDailyGoalError">
+                  <p class="field__hint">Use to measure progress on Today. Default: 60 minutes.</p>
+                  <p class="field__error" id="settingsDailyGoalError" aria-live="polite"></p>
+                </div>
+                <div class="field">
+                  <label class="field__label" for="settingsDefaultFocus">Default focus duration <span class="label-unit">minutes</span></label>
+                  <input class="input" id="settingsDefaultFocus" type="number" inputmode="numeric" min="5" max="480" step="5" aria-describedby="settingsDefaultFocusError">
+                  <p class="field__hint">Used when you open Focus. Presets stay 15, 25, 45 and 60 minutes.</p>
+                  <p class="field__error" id="settingsDefaultFocusError" aria-live="polite"></p>
+                </div>
+                <div class="dialog__actions dialog__actions--start">
+                  <button class="btn btn--primary" id="settingsSaveBtn" type="submit"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>Save settings</button>
+                </div>
+              </form>
+            </section>
+
+            <div class="settings-stack">
+              <section class="card glass" aria-labelledby="settingsDataTitle">
+                <div class="section-head">
+                  <div><p class="eyebrow">Privacy</p><h2 class="section-title" id="settingsDataTitle">Data on this device</h2></div>
+                </div>
+                <p class="settings-text" id="settingsDataText">Everything you add—subjects, to-dos, focus sessions and settings—stays in this app's local storage on this device. No account, no sync and no network requests.</p>
+                <p class="settings-status" id="settingsStorageNote">Saved privately on this device</p>
+                <button class="btn btn--danger btn--soft" id="resetAllBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-reset"></use></svg>Reset all data</button>
+              </section>
+
+              <section class="card glass about-card" aria-labelledby="settingsAboutTitle">
+                <div class="section-head">
+                  <div><p class="eyebrow">About</p><h2 class="section-title" id="settingsAboutTitle">StudyFlow</h2></div>
+                </div>
+                <div class="about-brand">
+                  <span class="brand__mark" aria-hidden="true"><svg class="icon"><use href="#icon-book"></use></svg></span>
+                  <div>
+                    <p class="about-name">StudyFlow</p>
+                    <p class="about-tagline">Learn anything. Stay in flow.</p>
+                    <p class="about-version" id="aboutVersion">Version 2.0.0</p>
+                  </div>
+                </div>
+                <p class="settings-text">A universal study and focus tracker for school, college, exams, coding, reading and any skill you want to build.</p>
+                <p class="about-credit">Made by Atay Waris</p>
+              </section>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <!-- Mobile primary navigation -->
+  <nav class="bottom-nav" aria-label="Primary mobile navigation">
+    <a class="tab-link" href="#/today" data-nav="today"><svg class="icon" aria-hidden="true"><use href="#icon-today"></use></svg><span>Today</span></a>
+    <a class="tab-link" href="#/subjects" data-nav="subjects"><svg class="icon" aria-hidden="true"><use href="#icon-layers"></use></svg><span>Subjects</span></a>
+    <a class="tab-link" href="#/focus" data-nav="focus"><svg class="icon" aria-hidden="true"><use href="#icon-timer"></use></svg><span>Focus</span></a>
+    <a class="tab-link" href="#/stats" data-nav="stats"><svg class="icon" aria-hidden="true"><use href="#icon-stats"></use></svg><span>Stats</span></a>
+  </nav>
+
+  <!-- Persistent timer pill (only visible while a session is active) -->
+  <div class="timer-pill" id="timerPill" role="region" aria-label="Active focus session" hidden>
+    <button class="timer-pill__main" id="timerPillOpen" type="button" aria-label="Open focus timer">
+      <span class="subject-dot" id="timerPillDot" aria-hidden="true"></span>
+      <span class="timer-pill__text">
+        <span class="timer-pill__subject" id="timerPillSubject">Subject</span>
+        <span class="timer-pill__state" id="timerPillState">Focusing</span>
+      </span>
+      <span class="timer-pill__time" id="timerPillTime">25:00</span>
+    </button>
+    <button class="timer-pill__toggle" id="timerPillToggle" type="button" aria-label="Pause focus">
+      <svg class="icon" aria-hidden="true"><use id="timerPillToggleIcon" href="#icon-pause"></use></svg>
+    </button>
   </div>
 
-  <!-- Floating add button (mobile-first quick capture) -->
-  <button class="fab" id="fabAddBtn" type="button" aria-label="Add study task">
-    <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
-  </button>
-
-  <!-- Toast -->
+  <!-- Toast with optional Undo -->
   <div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true">
-    <div class="toast glass-strong" id="toast" hidden>
-      <span class="toast__icon" id="toastIcon" aria-hidden="true">
-        <svg class="icon"><use href="#icon-check"></use></svg>
-      </span>
+    <div class="toast" id="toast" hidden>
+      <span class="toast__icon" aria-hidden="true"><svg class="icon"><use id="toastIconUse" href="#icon-check"></use></svg></span>
       <span class="toast__message" id="toastMessage"></span>
       <button class="toast__action" id="toastAction" type="button" hidden>Undo</button>
     </div>
   </div>
 
-  <!-- Add / edit task dialog -->
+  <!-- Add / edit to-do -->
   <dialog class="dialog" id="taskDialog" aria-labelledby="taskDialogTitle">
-    <div class="dialog__surface glass-strong">
+    <div class="dialog__surface">
       <div class="dialog__head">
-        <div>
-          <p class="eyebrow" id="taskDialogEyebrow">New study block</p>
-          <h2 class="dialog__title" id="taskDialogTitle">Add a study task</h2>
-        </div>
-        <button class="icon-btn" id="closeTaskDialogBtn" type="button" aria-label="Close dialog">
-          <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
-        </button>
+        <div><p class="eyebrow" id="taskDialogEyebrow">New to-do</p><h2 class="dialog__title" id="taskDialogTitle">Add a to-do</h2></div>
+        <button class="icon-btn" id="closeTaskDialogBtn" type="button" aria-label="Close dialog"><svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg></button>
       </div>
-
       <form class="form" id="taskForm" novalidate>
         <div class="field">
-          <label class="field__label" for="taskTitle">What will you study?</label>
-          <input class="input" id="taskTitle" name="title" type="text" maxlength="80" placeholder="e.g. Solve integration PYQs" autocomplete="off" autocapitalize="sentences" aria-describedby="titleHint titleError" required>
-          <div class="field__meta">
-            <span class="field__error" id="titleError" aria-live="polite"></span>
-            <span class="field__hint" id="titleHint"><span id="titleCount">0</span>/80</span>
-          </div>
+          <label class="field__label" for="taskTitle">To-do title</label>
+          <input class="input" id="taskTitle" name="title" type="text" maxlength="120" placeholder="What do you want to get done?" autocomplete="off" autocapitalize="sentences" aria-describedby="taskTitleError" required>
+          <p class="field__error" id="taskTitleError" aria-live="polite"></p>
         </div>
-
         <div class="field-row">
           <div class="field">
-            <label class="field__label" for="taskSubject">Subject</label>
-            <input class="input" id="taskSubject" name="subject" type="text" maxlength="40" list="subjectList" placeholder="e.g. Physics" autocomplete="off" autocapitalize="words" aria-describedby="subjectError" required>
-            <datalist id="subjectList"></datalist>
-            <div class="field__meta">
-              <span class="field__error" id="subjectError" aria-live="polite"></span>
-            </div>
+            <label class="field__label" for="taskSubjectSelect">Subject <span class="label-unit">optional</span></label>
+            <select class="input select" id="taskSubjectSelect" name="subjectId"><option value="">No subject</option></select>
+            <p class="field__error" id="taskSubjectError" aria-live="polite"></p>
           </div>
           <div class="field">
-            <label class="field__label" for="taskMinutes">Duration <span class="label-unit">minutes</span></label>
-            <div class="minutes-input">
-              <input class="input" id="taskMinutes" name="minutes" type="number" inputmode="numeric" min="5" max="480" step="5" value="30" aria-describedby="minutesError" required>
-              <span class="minutes-input__suffix" aria-hidden="true">min</span>
+            <label class="field__label" for="taskEstimate">Estimate <span class="label-unit">optional</span></label>
+            <div class="input-suffix">
+              <input class="input" id="taskEstimate" name="estimateMin" type="number" inputmode="numeric" min="5" max="480" step="5" placeholder="Optional" aria-describedby="taskEstimateError">
+              <span class="input-suffix__text" aria-hidden="true">min</span>
             </div>
-            <div class="field__meta">
-              <span class="field__error" id="minutesError" aria-live="polite"></span>
-            </div>
+            <p class="field__error" id="taskEstimateError" aria-live="polite"></p>
           </div>
         </div>
-
-        <div class="quick-minutes" role="group" aria-label="Quick duration presets">
-          <button class="chip" type="button" data-minutes="25">25m</button>
-          <button class="chip" type="button" data-minutes="30">30m</button>
-          <button class="chip" type="button" data-minutes="45">45m</button>
-          <button class="chip" type="button" data-minutes="60">1h</button>
-          <button class="chip" type="button" data-minutes="90">1.5h</button>
-        </div>
-
+        <p class="form-note" id="taskDateLabel">For today</p>
         <div class="dialog__actions">
           <button class="btn btn--ghost" id="cancelTaskBtn" type="button">Cancel</button>
-          <button class="btn btn--primary" id="saveTaskBtn" type="submit">
-            <svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>
-            <span id="saveTaskLabel">Save task</span>
-          </button>
+          <button class="btn btn--primary" id="saveTaskBtn" type="submit"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg><span id="saveTaskLabel">Save to-do</span></button>
         </div>
       </form>
     </div>
   </dialog>
 
-  <!-- Delete confirmation dialog -->
+  <!-- Rename subject -->
+  <dialog class="dialog" id="subjectRenameDialog" aria-labelledby="subjectRenameTitle">
+    <div class="dialog__surface dialog__surface--compact">
+      <div class="dialog__head">
+        <div><p class="eyebrow">Subjects</p><h2 class="dialog__title" id="subjectRenameTitle">Rename subject</h2></div>
+        <button class="icon-btn" id="closeSubjectRenameBtn" type="button" aria-label="Close dialog"><svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg></button>
+      </div>
+      <form class="form" id="subjectRenameForm" novalidate>
+        <div class="field">
+          <label class="field__label" for="subjectRenameInput">Subject name</label>
+          <input class="input" id="subjectRenameInput" type="text" maxlength="40" autocomplete="off" autocapitalize="words" aria-describedby="subjectRenameError">
+          <p class="field__error" id="subjectRenameError" aria-live="polite"></p>
+        </div>
+        <div class="dialog__actions">
+          <button class="btn btn--ghost" id="cancelSubjectRenameBtn" type="button">Cancel</button>
+          <button class="btn btn--primary" type="submit"><svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>Save name</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Delete subject while preserving history -->
+  <dialog class="dialog" id="subjectDeleteDialog" aria-labelledby="subjectDeleteTitle" aria-describedby="subjectDeleteText">
+    <div class="dialog__surface dialog__surface--compact">
+      <span class="danger-badge" aria-hidden="true"><svg class="icon"><use href="#icon-trash"></use></svg></span>
+      <h2 class="dialog__title" id="subjectDeleteTitle">Delete subject?</h2>
+      <p class="confirm-text" id="subjectDeleteText"></p>
+      <form class="form" id="subjectDeleteForm">
+        <div class="field">
+          <label class="field__label" for="subjectDeleteTarget">Move its to-dos and sessions to</label>
+          <select class="input select" id="subjectDeleteTarget"></select>
+        </div>
+        <div class="dialog__actions">
+          <button class="btn btn--ghost" id="cancelDeleteSubjectBtn" type="button">Keep subject</button>
+          <button class="btn btn--danger" id="confirmDeleteSubjectBtn" type="submit"><svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg>Delete subject</button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Generic confirmation (delete to-do, discard focus) -->
   <dialog class="dialog" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
-    <div class="dialog__surface dialog__surface--compact glass-strong">
-      <span class="danger-badge" aria-hidden="true">
-        <svg class="icon"><use href="#icon-trash"></use></svg>
-      </span>
-      <h2 class="dialog__title" id="confirmTitle">Delete this task?</h2>
+    <div class="dialog__surface dialog__surface--compact">
+      <span class="danger-badge" aria-hidden="true"><svg class="icon"><use id="confirmIconUse" href="#icon-trash"></use></svg></span>
+      <h2 class="dialog__title" id="confirmTitle">Are you sure?</h2>
       <p class="confirm-text" id="confirmText"></p>
       <div class="dialog__actions">
-        <button class="btn btn--ghost" id="cancelDeleteBtn" type="button">Keep it</button>
-        <button class="btn btn--danger" id="confirmDeleteBtn" type="button">
-          <svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg>
-          Delete task
-        </button>
+        <button class="btn btn--ghost" id="cancelConfirmBtn" type="button">Keep it</button>
+        <button class="btn btn--danger" id="confirmOkBtn" type="button"><svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg><span id="confirmOkLabel">Delete</span></button>
       </div>
+    </div>
+  </dialog>
+
+  <!-- Reset all data (typed confirmation) -->
+  <dialog class="dialog" id="resetDialog" aria-labelledby="resetDialogTitle" aria-describedby="resetDialogText">
+    <div class="dialog__surface dialog__surface--compact">
+      <span class="danger-badge" aria-hidden="true"><svg class="icon"><use href="#icon-reset"></use></svg></span>
+      <h2 class="dialog__title" id="resetDialogTitle">Reset all data?</h2>
+      <p class="confirm-text" id="resetDialogText">This permanently removes every subject, to-do, focus session and setting from this device, including any migrated backup. This cannot be undone.</p>
+      <form class="form" id="resetForm" novalidate>
+        <div class="field">
+          <label class="field__label" for="resetConfirmInput">Type RESET to confirm</label>
+          <input class="input" id="resetConfirmInput" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="RESET">
+        </div>
+        <div class="dialog__actions">
+          <button class="btn btn--ghost" id="cancelResetBtn" type="button">Cancel</button>
+          <button class="btn btn--danger" id="resetConfirmBtn" type="submit" disabled><svg class="icon" aria-hidden="true"><use href="#icon-reset"></use></svg>Reset everything</button>
+        </div>
+      </form>
     </div>
   </dialog>
 
@@ -310,52 +719,35 @@
       <div class="task-item__body">
         <h3 class="task-item__title"></h3>
         <div class="task-item__meta">
-          <span class="task-subject">
-            <span class="task-subject__dot" aria-hidden="true"></span>
-            <span class="task-subject__name"></span>
-          </span>
-          <span class="task-minutes">
-            <svg class="icon" aria-hidden="true"><use href="#icon-clock"></use></svg>
-            <span class="task-minutes__text"></span>
-          </span>
+          <span class="task-subject"><span class="task-subject__dot" aria-hidden="true"></span><span class="task-subject__name"></span></span>
+          <span class="task-date" hidden></span>
+          <span class="task-estimate" hidden><svg class="icon" aria-hidden="true"><use href="#icon-clock"></use></svg><span class="task-estimate__text"></span></span>
         </div>
       </div>
       <div class="task-item__actions">
-        <button class="task-action" type="button" data-action="edit" aria-label="Edit task">
-          <svg class="icon" aria-hidden="true"><use href="#icon-edit"></use></svg>
-        </button>
-        <button class="task-action task-action--danger" type="button" data-action="delete" aria-label="Delete task">
-          <svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg>
-        </button>
+        <button class="task-action" type="button" data-action="edit" aria-label="Edit to-do"><svg class="icon" aria-hidden="true"><use href="#icon-edit"></use></svg></button>
+        <button class="task-action task-action--danger" type="button" data-action="delete" aria-label="Delete to-do"><svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg></button>
       </div>
     </article>
   </template>
 
-  <template id="weekDayTemplate">
-    <button class="week-day" type="button" data-week-date="">
-      <span class="week-day__percent"></span>
-      <span class="week-day__track"><span class="week-day__fill"></span></span>
-      <span class="week-day__label"></span>
-      <span class="week-day__date"></span>
-    </button>
-  </template>
-
-  <template id="emptyStateTemplate">
-    <div class="empty-state">
-      <div class="empty-state__art" aria-hidden="true">
-        <span class="empty-state__glow"></span>
-        <svg class="icon empty-state__icon"><use href="#icon-book"></use></svg>
-        <span class="empty-state__spark empty-state__spark--one">✦</span>
-        <span class="empty-state__spark empty-state__spark--two">✦</span>
-        <span class="empty-state__spark empty-state__spark--three">✦</span>
-      </div>
-      <h3 class="empty-state__title"></h3>
-      <p class="empty-state__text"></p>
-      <button class="btn btn--primary empty-state__btn" type="button">
-        <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
-        <span class="empty-state__btn-label"></span>
+  <template id="subjectItemTemplate">
+    <article class="subject-card glass">
+      <button class="subject-card__main" type="button" data-action="open-subject">
+        <span class="subject-dot subject-dot--large" aria-hidden="true"></span>
+        <span class="subject-card__text">
+          <span class="subject-card__name"></span>
+          <span class="subject-card__meta"><span class="subject-card__week"></span><span class="subject-card__dotsep" aria-hidden="true">·</span><span class="subject-card__pending"></span></span>
+        </span>
       </button>
-    </div>
+      <div class="subject-card__actions">
+        <button class="btn btn--small btn--primary subject-card__focus" type="button" data-action="quick-focus"><svg class="icon" aria-hidden="true"><use href="#icon-play"></use></svg>Focus</button>
+        <button class="icon-btn icon-btn--small" type="button" data-action="move-up" aria-label="Move subject up"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-up"></use></svg></button>
+        <button class="icon-btn icon-btn--small" type="button" data-action="move-down" aria-label="Move subject down"><svg class="icon" aria-hidden="true"><use href="#icon-arrow-down"></use></svg></button>
+        <button class="icon-btn icon-btn--small" type="button" data-action="rename-subject" aria-label="Rename subject"><svg class="icon" aria-hidden="true"><use href="#icon-edit"></use></svg></button>
+        <button class="icon-btn icon-btn--small icon-btn--danger" type="button" data-action="delete-subject" aria-label="Delete subject"><svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg></button>
+      </div>
+    </article>
   </template>
 </body>
 </html>

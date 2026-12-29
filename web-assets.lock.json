@@ -1,22 +1,22 @@
 {
   "description": "SHA-256 manifest of the StudyFlow web files copied into www/. Written by scripts/sync-web.mjs.",
-  "source": "study-tracker",
+  "source": "studyflow",
   "files": {
     "css/styles.css": {
-      "bytes": 43626,
-      "sha256": "0ce12a259220879e796a84c31a9ae99dd149506070ad3593a05e9550e2fbf041"
+      "bytes": 59448,
+      "sha256": "f7aa6ad2aba01cc42afd4915942d1607ec1b6596aacc80bc922227f1ed09b184"
     },
     "index.html": {
-      "bytes": 18635,
-      "sha256": "f8c6084aae2bff1c04b44b5accba2c5df6872750a06c36fac0c3a8f0a0ad37a2"
+      "bytes": 52487,
+      "sha256": "29ec498677740d8958e15c9c218cf096e433671449f20437739ef8eb89a86e2a"
     },
     "js/app.js": {
-      "bytes": 38069,
-      "sha256": "778f3f71518174650f2561eb5d65aedba785235dea0e43e4262b254961cf706a"
+      "bytes": 81571,
+      "sha256": "2acf7c8f24e498bca0a636abd354b7c66745ae22b4a3faf9903dad384e93c83e"
     },
     "js/logic.js": {
-      "bytes": 15330,
-      "sha256": "a3bb5e1230f11676f1a72336728da4750de10955c62efaa9917d0eac0f7c9010"
+      "bytes": 47283,
+      "sha256": "0cab6c3e64737812af9008e7414b881c1f6328d0d0021d6826cd755fa2c7584f"
     }
   }
 }
