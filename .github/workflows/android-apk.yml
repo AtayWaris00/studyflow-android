@@ -89,17 +89,26 @@ jobs:
         working-directory: ${{ steps.locate.outputs.dir }}
         run: |
           set -euo pipefail
-          test -f dist/StudyFlow-debug.apk
-          (cd dist && sha256sum -c StudyFlow-debug.apk.sha256)
+          fail() { echo "::error title=APK verification failed::$*"; exit 1; }
+
+          test -f dist/StudyFlow-debug.apk || fail "dist/StudyFlow-debug.apk was not found"
+          ls -l dist/StudyFlow-debug.apk
+          (cd dist && sha256sum -c StudyFlow-debug.apk.sha256) || fail "SHA-256 checksum does not match"
+
           SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
-          AAPT2="$(find "$SDK/build-tools" -type f -name aapt2 | sort -V | tail -1)"
-          test -x "$AAPT2"
-          BADGING="$("$AAPT2" dump badging dist/StudyFlow-debug.apk)"
-          grep -E "^(package:|sdkVersion:|targetSdkVersion:|application-label:|launchable-activity:)" <<< "$BADGING"
-          grep -q "package: name='com.studyflow.app'" <<< "$BADGING"
-          grep -q "application-label:'StudyFlow'" <<< "$BADGING"
-          grep -q "sdkVersion:'26'" <<< "$BADGING"
-          grep -q "targetSdkVersion:'37'" <<< "$BADGING"
+          echo "ANDROID_HOME=${ANDROID_HOME:-<unset>} ANDROID_SDK_ROOT=${ANDROID_SDK_ROOT:-<unset>}"
+          [ -n "$SDK" ] && [ -d "$SDK/build-tools" ] || fail "Android build-tools not found (SDK='$SDK')"
+          AAPT2="$(find -L "$SDK/build-tools" -type f -name aapt2 2>/dev/null | sort -V | tail -1 || true)"
+          [ -n "$AAPT2" ] && [ -x "$AAPT2" ] || fail "aapt2 executable not found under $SDK/build-tools"
+          echo "Using aapt2: $AAPT2 ($("$AAPT2" version 2>&1 | head -1 || true))"
+
+          BADGING="$("$AAPT2" dump badging dist/StudyFlow-debug.apk 2>&1)" || fail "aapt2 dump badging failed: $(tail -5 <<< "$BADGING" | tr '\n' ' ')"
+          grep -E "^(package:|minSdkVersion:|sdkVersion:|targetSdkVersion:|application-label:|launchable-activity:)" <<< "$BADGING" || fail "Unexpected aapt2 badging output: $(head -5 <<< "$BADGING" | tr '\n' ' ')"
+          grep -q "^package: name='com\.studyflow\.app'" <<< "$BADGING" || fail "Package name is not com.studyflow.app"
+          grep -q "^application-label:'StudyFlow'" <<< "$BADGING" || fail "Application label is not StudyFlow"
+          grep -qE "^(minSdkVersion|sdkVersion):'26'" <<< "$BADGING" || fail "minSdkVersion is not 26"
+          grep -q "^targetSdkVersion:'37'" <<< "$BADGING" || fail "targetSdkVersion is not 37"
+          echo "APK metadata verified: com.studyflow.app, StudyFlow, minSdk 26, targetSdk 37."
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v7
