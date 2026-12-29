@@ -1,0 +1,28 @@
+{
+  "name": "studyflow-android",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Android wrapper for the StudyFlow Class 12 study tracker, built with Capacitor.",
+  "scripts": {
+    "sync:web": "node scripts/sync-web.mjs",
+    "check:web": "node scripts/sync-web.mjs --check",
+    "cap:sync": "node scripts/sync-web.mjs --ci && cap sync android",
+    "build:apk": "node scripts/sync-web.mjs --ci && cap sync android && node scripts/build-apk.mjs",
+    "test": "node scripts/sync-web.mjs --check && node --test tests/*.test.mjs",
+    "build:assets": "node scripts/generate-assets.mjs"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/core": "9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1",
+    "jsdom": "^31.3.0",
+    "yaml": "^2.9.1"
+  },
+  "packageManager": "pnpm@12.31.0",
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

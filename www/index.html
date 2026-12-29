@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#070b16">
+  <meta name="color-scheme" content="dark">
+  <meta name="description" content="StudyFlow — a premium daily study tracker for Class 12 students. Plan tasks, track completion and see weekly momentum.">
+  <title>StudyFlow · Class 12 Study Tracker</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%238b5cf6'/%3E%3Cstop offset='1' stop-color='%2322d3ee'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M16 20h12a6 6 0 0 1 6 6v20H22a6 6 0 0 1-6-6V20zm20 2h12v18a6 6 0 0 1-6 6H30V28a6 6 0 0 1 6-6z' fill='white' fill-opacity='.92'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#tasksSection">Skip to study plan</a>
+
+  <!-- Inline icon sprite (no external icon library needed) -->
+  <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="icon-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+      <symbol id="icon-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+      <symbol id="icon-chevron-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+      <symbol id="icon-chevron-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+      <symbol id="icon-calendar" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+      <symbol id="icon-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></symbol>
+      <symbol id="icon-flame" viewBox="0 0 24 24"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></symbol>
+      <symbol id="icon-book" viewBox="0 0 24 24"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></symbol>
+      <symbol id="icon-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+      <symbol id="icon-trash" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M10 11v6M14 11v6"/></symbol>
+      <symbol id="icon-lock" viewBox="0 0 24 24"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></symbol>
+      <symbol id="icon-trophy" viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22M18 2H6v7a6 6 0 0 0 12 0V2Z"/></symbol>
+      <symbol id="icon-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></symbol>
+    </defs>
+  </svg>
+
+  <div class="backdrop" aria-hidden="true">
+    <span class="orb orb--violet"></span>
+    <span class="orb orb--cyan"></span>
+    <span class="orb orb--rose"></span>
+    <span class="orb orb--emerald"></span>
+    <span class="backdrop__grid"></span>
+  </div>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand__mark" aria-hidden="true">
+          <svg class="icon"><use href="#icon-book"></use></svg>
+        </span>
+        <span class="brand__text">
+          <span class="brand__name">StudyFlow</span>
+          <span class="brand__tag">Class 12 · Daily discipline</span>
+        </span>
+      </div>
+      <div class="today-chip" id="todayChip">
+        <svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>
+        <span id="todayChipText">Today</span>
+      </div>
+    </header>
+
+    <main class="main" id="main">
+      <!-- Daily hero -->
+      <section class="hero glass reveal" style="--reveal-delay: 40ms" id="heroSection" aria-labelledby="heroTitle">
+        <div class="hero__copy">
+          <p class="eyebrow" id="heroEyebrow">Today</p>
+          <h1 class="hero__title" id="heroTitle">Today's focus</h1>
+          <p class="hero__date" id="heroDate"></p>
+          <p class="hero__status" id="heroStatus"></p>
+          <div class="hero__actions">
+            <button class="btn btn--primary" id="addTaskBtn" type="button">
+              <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+              Add study task
+            </button>
+            <button class="btn btn--ghost" id="jumpTodayBtn" type="button" hidden>
+              <svg class="icon" aria-hidden="true"><use href="#icon-calendar"></use></svg>
+              Back to today
+            </button>
+          </div>
+        </div>
+
+        <div class="hero__progress">
+          <div class="progress-ring" id="progressRing" role="progressbar" aria-label="Daily study progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <svg class="progress-ring__svg" viewBox="0 0 140 140" aria-hidden="true">
+              <defs>
+                <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#a78bfa"/>
+                  <stop offset="55%" stop-color="#60a5fa"/>
+                  <stop offset="100%" stop-color="#22d3ee"/>
+                </linearGradient>
+              </defs>
+              <circle class="progress-ring__track" cx="70" cy="70" r="56"/>
+              <circle class="progress-ring__value" id="progressCircle" cx="70" cy="70" r="56"/>
+            </svg>
+            <div class="progress-ring__label" aria-hidden="true">
+              <span class="progress-ring__number"><span id="progressNumber">0</span><span class="progress-ring__unit">%</span></span>
+              <span class="progress-ring__caption" id="progressCaption">complete</span>
+            </div>
+          </div>
+          <p class="hero__milestone" id="heroMilestone">Fresh start — pick one task.</p>
+        </div>
+      </section>
+
+      <!-- Daily summary cards -->
+      <section class="stats" aria-label="Daily summary">
+        <article class="stat-card glass reveal" style="--reveal-delay: 100ms">
+          <span class="stat-card__icon stat-card__icon--violet" aria-hidden="true">
+            <svg class="icon"><use href="#icon-check"></use></svg>
+          </span>
+          <div class="stat-card__body">
+            <p class="stat-card__value" id="statTasks">0/0</p>
+            <p class="stat-card__label">Tasks done</p>
+          </div>
+        </article>
+        <article class="stat-card glass reveal" style="--reveal-delay: 160ms">
+          <span class="stat-card__icon stat-card__icon--cyan" aria-hidden="true">
+            <svg class="icon"><use href="#icon-clock"></use></svg>
+          </span>
+          <div class="stat-card__body">
+            <p class="stat-card__value" id="statFocus">0m</p>
+            <p class="stat-card__label">Focus time</p>
+          </div>
+        </article>
+        <article class="stat-card glass reveal" style="--reveal-delay: 220ms">
+          <span class="stat-card__icon stat-card__icon--amber" aria-hidden="true">
+            <svg class="icon"><use href="#icon-flame"></use></svg>
+          </span>
+          <div class="stat-card__body">
+            <p class="stat-card__value" id="statStreak">0 days</p>
+            <p class="stat-card__label">Day streak</p>
+          </div>
+        </article>
+      </section>
+
+      <div class="content-grid">
+        <!-- Study plan -->
+        <section class="tasks glass reveal" style="--reveal-delay: 280ms" id="tasksSection" aria-labelledby="tasksTitle">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow" id="tasksEyebrow">Daily plan</p>
+              <h2 class="section-title" id="tasksTitle">Study tasks</h2>
+            </div>
+            <span class="count-pill" id="taskCount">0 tasks</span>
+          </div>
+
+          <div class="tasks__toolbar">
+            <div class="date-nav" role="group" aria-label="Change day">
+              <button class="icon-btn" id="prevDayBtn" type="button" aria-label="Previous day">
+                <svg class="icon" aria-hidden="true"><use href="#icon-chevron-left"></use></svg>
+              </button>
+              <span class="date-nav__label" id="dateNavLabel" aria-live="polite"></span>
+              <button class="icon-btn" id="nextDayBtn" type="button" aria-label="Next day">
+                <svg class="icon" aria-hidden="true"><use href="#icon-chevron-right"></use></svg>
+              </button>
+            </div>
+            <div class="filters" role="group" aria-label="Filter tasks">
+              <button class="filter is-active" type="button" data-filter="all" aria-pressed="true">All <span class="filter__count" data-count="all">0</span></button>
+              <button class="filter" type="button" data-filter="pending" aria-pressed="false">To&nbsp;do <span class="filter__count" data-count="pending">0</span></button>
+              <button class="filter" type="button" data-filter="done" aria-pressed="false">Done <span class="filter__count" data-count="done">0</span></button>
+            </div>
+          </div>
+
+          <div class="task-list" id="taskList"></div>
+        </section>
+
+        <!-- Weekly overview -->
+        <section class="week glass reveal" style="--reveal-delay: 340ms" id="weekSection" aria-labelledby="weekTitle">
+          <div class="section-head">
+            <div>
+              <p class="eyebrow">Momentum</p>
+              <h2 class="section-title" id="weekTitle">Weekly overview</h2>
+              <p class="section-sub" id="weekRange"></p>
+            </div>
+            <span class="week-score" id="weekScore">0%</span>
+          </div>
+
+          <div class="week-chart" id="weekChart" role="group" aria-label="Daily completion for this week"></div>
+
+          <div class="week-summary">
+            <div class="week-summary__item">
+              <span class="week-summary__value" id="weekCompleted">0/0</span>
+              <span class="week-summary__label">Tasks done</span>
+            </div>
+            <div class="week-summary__item">
+              <span class="week-summary__value" id="weekMinutes">0m</span>
+              <span class="week-summary__label">Focus time</span>
+            </div>
+            <div class="week-summary__item">
+              <span class="week-summary__value" id="weekBest">—</span>
+              <span class="week-summary__label">Best day</span>
+            </div>
+          </div>
+
+          <p class="week-hint" id="weekHint">Tap a bar to open that day's plan.</p>
+        </section>
+      </div>
+
+      <footer class="footer">
+        <p class="footer__note">
+          <svg class="icon" aria-hidden="true"><use href="#icon-lock"></use></svg>
+          <span id="storageNote">Auto-saved privately on this device</span>
+        </p>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Floating add button (mobile-first quick capture) -->
+  <button class="fab" id="fabAddBtn" type="button" aria-label="Add study task">
+    <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+  </button>
+
+  <!-- Toast -->
+  <div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true">
+    <div class="toast glass-strong" id="toast" hidden>
+      <span class="toast__icon" id="toastIcon" aria-hidden="true">
+        <svg class="icon"><use href="#icon-check"></use></svg>
+      </span>
+      <span class="toast__message" id="toastMessage"></span>
+      <button class="toast__action" id="toastAction" type="button" hidden>Undo</button>
+    </div>
+  </div>
+
+  <!-- Add / edit task dialog -->
+  <dialog class="dialog" id="taskDialog" aria-labelledby="taskDialogTitle">
+    <div class="dialog__surface glass-strong">
+      <div class="dialog__head">
+        <div>
+          <p class="eyebrow" id="taskDialogEyebrow">New study block</p>
+          <h2 class="dialog__title" id="taskDialogTitle">Add a study task</h2>
+        </div>
+        <button class="icon-btn" id="closeTaskDialogBtn" type="button" aria-label="Close dialog">
+          <svg class="icon" aria-hidden="true"><use href="#icon-x"></use></svg>
+        </button>
+      </div>
+
+      <form class="form" id="taskForm" novalidate>
+        <div class="field">
+          <label class="field__label" for="taskTitle">What will you study?</label>
+          <input class="input" id="taskTitle" name="title" type="text" maxlength="80" placeholder="e.g. Solve integration PYQs" autocomplete="off" autocapitalize="sentences" aria-describedby="titleHint titleError" required>
+          <div class="field__meta">
+            <span class="field__error" id="titleError" aria-live="polite"></span>
+            <span class="field__hint" id="titleHint"><span id="titleCount">0</span>/80</span>
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label class="field__label" for="taskSubject">Subject</label>
+            <input class="input" id="taskSubject" name="subject" type="text" maxlength="40" list="subjectList" placeholder="e.g. Physics" autocomplete="off" autocapitalize="words" aria-describedby="subjectError" required>
+            <datalist id="subjectList"></datalist>
+            <div class="field__meta">
+              <span class="field__error" id="subjectError" aria-live="polite"></span>
+            </div>
+          </div>
+          <div class="field">
+            <label class="field__label" for="taskMinutes">Duration <span class="label-unit">minutes</span></label>
+            <div class="minutes-input">
+              <input class="input" id="taskMinutes" name="minutes" type="number" inputmode="numeric" min="5" max="480" step="5" value="30" aria-describedby="minutesError" required>
+              <span class="minutes-input__suffix" aria-hidden="true">min</span>
+            </div>
+            <div class="field__meta">
+              <span class="field__error" id="minutesError" aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="quick-minutes" role="group" aria-label="Quick duration presets">
+          <button class="chip" type="button" data-minutes="25">25m</button>
+          <button class="chip" type="button" data-minutes="30">30m</button>
+          <button class="chip" type="button" data-minutes="45">45m</button>
+          <button class="chip" type="button" data-minutes="60">1h</button>
+          <button class="chip" type="button" data-minutes="90">1.5h</button>
+        </div>
+
+        <div class="dialog__actions">
+          <button class="btn btn--ghost" id="cancelTaskBtn" type="button">Cancel</button>
+          <button class="btn btn--primary" id="saveTaskBtn" type="submit">
+            <svg class="icon" aria-hidden="true"><use href="#icon-check"></use></svg>
+            <span id="saveTaskLabel">Save task</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Delete confirmation dialog -->
+  <dialog class="dialog" id="confirmDialog" aria-labelledby="confirmTitle" aria-describedby="confirmText">
+    <div class="dialog__surface dialog__surface--compact glass-strong">
+      <span class="danger-badge" aria-hidden="true">
+        <svg class="icon"><use href="#icon-trash"></use></svg>
+      </span>
+      <h2 class="dialog__title" id="confirmTitle">Delete this task?</h2>
+      <p class="confirm-text" id="confirmText"></p>
+      <div class="dialog__actions">
+        <button class="btn btn--ghost" id="cancelDeleteBtn" type="button">Keep it</button>
+        <button class="btn btn--danger" id="confirmDeleteBtn" type="button">
+          <svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg>
+          Delete task
+        </button>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Templates -->
+  <template id="taskItemTemplate">
+    <article class="task-item">
+      <button class="task-check" type="button" data-action="toggle">
+        <svg class="icon task-check__tick" aria-hidden="true"><use href="#icon-check"></use></svg>
+      </button>
+      <div class="task-item__body">
+        <h3 class="task-item__title"></h3>
+        <div class="task-item__meta">
+          <span class="task-subject">
+            <span class="task-subject__dot" aria-hidden="true"></span>
+            <span class="task-subject__name"></span>
+          </span>
+          <span class="task-minutes">
+            <svg class="icon" aria-hidden="true"><use href="#icon-clock"></use></svg>
+            <span class="task-minutes__text"></span>
+          </span>
+        </div>
+      </div>
+      <div class="task-item__actions">
+        <button class="task-action" type="button" data-action="edit" aria-label="Edit task">
+          <svg class="icon" aria-hidden="true"><use href="#icon-edit"></use></svg>
+        </button>
+        <button class="task-action task-action--danger" type="button" data-action="delete" aria-label="Delete task">
+          <svg class="icon" aria-hidden="true"><use href="#icon-trash"></use></svg>
+        </button>
+      </div>
+    </article>
+  </template>
+
+  <template id="weekDayTemplate">
+    <button class="week-day" type="button" data-week-date="">
+      <span class="week-day__percent"></span>
+      <span class="week-day__track"><span class="week-day__fill"></span></span>
+      <span class="week-day__label"></span>
+      <span class="week-day__date"></span>
+    </button>
+  </template>
+
+  <template id="emptyStateTemplate">
+    <div class="empty-state">
+      <div class="empty-state__art" aria-hidden="true">
+        <span class="empty-state__glow"></span>
+        <svg class="icon empty-state__icon"><use href="#icon-book"></use></svg>
+        <span class="empty-state__spark empty-state__spark--one">✦</span>
+        <span class="empty-state__spark empty-state__spark--two">✦</span>
+        <span class="empty-state__spark empty-state__spark--three">✦</span>
+      </div>
+      <h3 class="empty-state__title"></h3>
+      <p class="empty-state__text"></p>
+      <button class="btn btn--primary empty-state__btn" type="button">
+        <svg class="icon" aria-hidden="true"><use href="#icon-plus"></use></svg>
+        <span class="empty-state__btn-label"></span>
+      </button>
+    </div>
+  </template>
+</body>
+</html>

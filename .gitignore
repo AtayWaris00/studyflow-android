@@ -1,0 +1,13 @@
+# Dependencies and build output
+node_modules/
+dist/
+*.log
+.DS_Store
+Thumbs.db
+
+# Generated locally by scripts/generate-assets.mjs
+resources/.tmp/
+
+# Local Android/Gradle caches (android/.gitignore covers the rest)
+android/.gradle/
+android/local.properties

@@ -1,0 +1,143 @@
+name: Build StudyFlow APK
+
+# Works whether the repository root is this workspace (studyflow-android/ inside)
+# or the studyflow-android folder itself. The "Locate project" step detects which.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  apk:
+    name: Test and build debug APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Locate Capacitor project
+        id: locate
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [ -f studyflow-android/package.json ] && [ -f studyflow-android/capacitor.config.json ]; then
+            dir="studyflow-android"
+          elif [ -f package.json ] && [ -f capacitor.config.json ]; then
+            dir="."
+          else
+            echo "::error::Could not find the studyflow-android Capacitor project (package.json + capacitor.config.json)."
+            exit 1
+          fi
+          echo "dir=$dir" >> "$GITHUB_OUTPUT"
+          echo "Building project in: $dir"
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+        with:
+          package_json_file: ${{ steps.locate.outputs.dir }}/package.json
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: ${{ steps.locate.outputs.dir }}/pnpm-lock.yaml
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: gradle
+
+      - name: Set up Android SDK tools
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
+
+      - name: Install Android platform 37 and build-tools 36.0.0
+        shell: bash
+        run: |
+          set -euo pipefail
+          yes | sdkmanager --licenses > /dev/null || true
+          sdkmanager "platforms;android-37" "build-tools;36.0.0"
+          sdkmanager --list_installed | grep -E "platforms;android-37|build-tools;36.0.0|platform-tools" || true
+
+      - name: Install JavaScript dependencies
+        working-directory: ${{ steps.locate.outputs.dir }}
+        run: pnpm install --frozen-lockfile
+
+      - name: Run wrapper tests (web assets, config, Android storage boot test)
+        working-directory: ${{ steps.locate.outputs.dir }}
+        run: pnpm test
+
+      - name: Sync web assets and build debug APK
+        working-directory: ${{ steps.locate.outputs.dir }}
+        run: pnpm run build:apk
+
+      - name: Verify APK metadata and checksum
+        shell: bash
+        working-directory: ${{ steps.locate.outputs.dir }}
+        run: |
+          set -euo pipefail
+          test -f dist/StudyFlow-debug.apk
+          (cd dist && sha256sum -c StudyFlow-debug.apk.sha256)
+          SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          AAPT2="$(find "$SDK/build-tools" -type f -name aapt2 | sort -V | tail -1)"
+          test -x "$AAPT2"
+          BADGING="$("$AAPT2" dump badging dist/StudyFlow-debug.apk)"
+          grep -E "^(package:|sdkVersion:|targetSdkVersion:|application-label:|launchable-activity:)" <<< "$BADGING"
+          grep -q "package: name='com.studyflow.app'" <<< "$BADGING"
+          grep -q "application-label:'StudyFlow'" <<< "$BADGING"
+          grep -q "sdkVersion:'26'" <<< "$BADGING"
+          grep -q "targetSdkVersion:'37'" <<< "$BADGING"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: studyflow-debug-apk
+          path: |
+            ${{ steps.locate.outputs.dir }}/dist/StudyFlow-debug.apk
+            ${{ steps.locate.outputs.dir }}/dist/StudyFlow-debug.apk.sha256
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Publish APK on GitHub Releases
+        if: >-
+          github.event_name != 'pull_request' &&
+          (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) || startsWith(github.ref, 'refs/tags/v'))
+        shell: bash
+        working-directory: ${{ steps.locate.outputs.dir }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          notes="Debug build of the StudyFlow Android app (com.studyflow.app), generated automatically from commit ${GITHUB_SHA}.
+
+          Download StudyFlow-debug.apk, open it on an Android phone (Android 8.0 or newer), and allow installing from this source if Android asks. This debug APK is signed with the standard Android debug key: fine for personal testing, not for Play Store publishing."
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            tag="$GITHUB_REF_NAME"
+            title="StudyFlow ${GITHUB_REF_NAME}"
+            target=()
+            prerelease=()
+          else
+            tag="apk-latest"
+            title="StudyFlow latest debug APK"
+            target=(--target "$GITHUB_SHA")
+            prerelease=(--prerelease)
+          fi
+          if ! gh release view "$tag" >/dev/null 2>&1; then
+            gh release create "$tag" "${target[@]}" --title "$title" --notes "$notes" "${prerelease[@]}"
+          else
+            gh release edit "$tag" --title "$title" --notes "$notes" "${prerelease[@]}"
+          fi
+          gh release upload "$tag" dist/StudyFlow-debug.apk dist/StudyFlow-debug.apk.sha256 --clobber

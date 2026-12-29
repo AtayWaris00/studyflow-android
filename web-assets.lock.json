@@ -1,0 +1,22 @@
+{
+  "description": "SHA-256 manifest of the StudyFlow web files copied into www/. Written by scripts/sync-web.mjs.",
+  "source": "study-tracker",
+  "files": {
+    "css/styles.css": {
+      "bytes": 43626,
+      "sha256": "0ce12a259220879e796a84c31a9ae99dd149506070ad3593a05e9550e2fbf041"
+    },
+    "index.html": {
+      "bytes": 18635,
+      "sha256": "f8c6084aae2bff1c04b44b5accba2c5df6872750a06c36fac0c3a8f0a0ad37a2"
+    },
+    "js/app.js": {
+      "bytes": 38069,
+      "sha256": "778f3f71518174650f2561eb5d65aedba785235dea0e43e4262b254961cf706a"
+    },
+    "js/logic.js": {
+      "bytes": 15330,
+      "sha256": "a3bb5e1230f11676f1a72336728da4750de10955c62efaa9917d0eac0f7c9010"
+    }
+  }
+}
