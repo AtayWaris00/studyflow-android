@@ -64,13 +64,13 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Install Android platform 37 and build-tools 36.0.0
+      - name: Install Android platform 37.0 and build-tools 36.0.0
         shell: bash
         run: |
           set -euo pipefail
           yes | sdkmanager --licenses > /dev/null || true
-          sdkmanager "platforms;android-37" "build-tools;36.0.0"
-          sdkmanager --list_installed | grep -E "platforms;android-37|build-tools;36.0.0|platform-tools" || true
+          sdkmanager "platforms;android-37.0" "build-tools;36.0.0"
+          sdkmanager --list_installed | grep -E "platforms;android-37\.0|build-tools;36\.0\.0|platform-tools" || true
 
       - name: Install JavaScript dependencies
         working-directory: ${{ steps.locate.outputs.dir }}

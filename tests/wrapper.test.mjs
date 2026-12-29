@@ -242,8 +242,8 @@ test('the APK GitHub Actions workflow is present in both possible repo layouts a
   assert.equal(byName.get('Set up JDK 21').with['java-version'], '21');
   assert.equal(byName.get('Set up Android SDK tools').uses, 'android-actions/setup-android@v4');
 
-  const install = byName.get('Install Android platform 37 and build-tools 36.0.0').run;
-  assert.match(install, /platforms;android-37/);
+  const install = byName.get('Install Android platform 37.0 and build-tools 36.0.0').run;
+  assert.match(install, /platforms;android-37\.0/);
   assert.match(install, /build-tools;36\.0\.0/);
 
   assert.match(byName.get('Install JavaScript dependencies').run, /pnpm install --frozen-lockfile/);

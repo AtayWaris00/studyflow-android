@@ -114,7 +114,7 @@ That key is public and is strictly for debug builds. For a Play Store or product
 
 ## Local build (optional)
 
-Requirements: Node 24+, pnpm 12, JDK 21, and Android Studio or the Android SDK with **platforms;android-37** and **build-tools;36.0.0** installed. Set `ANDROID_HOME` (or create `android/local.properties` with `sdk.dir=/path/to/Android/Sdk`).
+Requirements: Node 24+, pnpm 12, JDK 21, and Android Studio or the Android SDK with **platforms;android-37.0** and **build-tools;36.0.0** installed. Set `ANDROID_HOME` (or create `android/local.properties` with `sdk.dir=/path/to/Android/Sdk`).
 
 ```bash
 pnpm install
@@ -155,4 +155,4 @@ Verified in this environment:
 
 Still to happen on GitHub/your phone (this sandbox has no Android SDK or emulator):
 
-- The first real Gradle build, APK signing and install/launch on a device are performed by the workflow and your phone, not here. If GitHub's SDK packages change, the workflow's "Install Android platform 37 and build-tools 36.0.0" step is the place to adjust.
+- The first real Gradle build, APK signing and install/launch on a device are performed by the workflow and your phone, not here. If GitHub's SDK packages change, the workflow's "Install Android platform 37.0 and build-tools 36.0.0" step is the place to adjust.
